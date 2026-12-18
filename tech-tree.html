@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Atlas Aquarellae — 4X Tech Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f2e9d6;
+    --paper-band-a: #f5eddc;
+    --paper-band-b: #ede2cb;
+    --paper-rail: #e7dac0;
+    --ink: #1f1710;
+    --ink-soft: #3a2c1e;
+    --ink-muted: #5c4936;
+    --border: rgba(96, 73, 46, 0.34);
+    --border-strong: rgba(74, 54, 32, 0.62);
+
+    --gold: #a67518;
+    --gold-bright: #cf9c32;
+    --gold-pale: #f7e6ba;
+    --gold-bg: #faf0d7;
+
+    --crimson: #8a3024;
+    --crimson-bg: rgba(138, 48, 36, 0.11);
+    --teal: #245761;
+    --teal-bg: rgba(36, 87, 97, 0.11);
+    --olive: #4a5943;
+    --olive-bg: rgba(74, 89, 67, 0.12);
+
+    --card-locked-bg: #e3d6bd;
+    --card-locked-border: #6b563e;
+    --card-ready-bg: #fffdf8;
+    --card-ready-border: #b3801e;
+    --card-prog-bg: #fffbf0;
+    --card-master-bg: #f6e7c3;
+    --card-master-border: #8a5e10;
+
+    --font-display: 'Cinzel', 'Palatino Linotype', Palatino, Georgia, serif;
+    --font-serif: 'EB Garamond', Georgia, serif;
+    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    --hud-h: 58px;
+    --sub-h: 46px;
+    --era-h: 66px;
+    --drawer-w: 400px;
+
+    --rail-w: 196px;
+    --col-w: 228px;
+    --col-gap: 88px;
+    --card-h: 88px;
+    --row-gap: 13px;
+    --lane-pad: 18px;
+  }
+
+  body.compact {
+    --rail-w: 168px;
+    --col-w: 198px;
+    --col-gap: 64px;
+    --card-h: 76px;
+    --row-gap: 10px;
+    --lane-pad: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ TOP HUD ============ */
+  .hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--hud-h);
+    background: #efe4ce;
+    border-bottom: 1.5px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(31, 23, 16, 0.08);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .rank-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 210px;
+  }
+  .rank-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 11px;
+  }
+  .rank-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .rank-nums {
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .xp-bar {
+    height: 5px;
+    background: rgba(58, 44, 30, 0.18);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    transition: width 0.35s ease;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: #faf5e9;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .btn:hover {
+    background: #ffffff;
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .btn.active {
+    background: var(--gold-bg);
+    border-color: var(--gold);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgba(166, 117, 24, 0.25);
+  }
+  .btn svg {
+    width: 13px; height: 13px;
+    stroke: currentColor; fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    overflow: hidden;
+    background: #e8dcc4;
+  }
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s, color 0.14s;
+  }
+  .seg-btn:hover { background: rgba(255,255,255,0.45); }
+  .seg-btn.active {
+    background: #2b2118;
+    color: #faf4e7;
+  }
+
+  /* ============ SUB-TOOLBAR (FILTERS & LEGEND) ============ */
+  .subbar {
+    position: fixed;
+    top: var(--hud-h); left: 0; right: 0;
+    height: var(--sub-h);
+    background: #f5eddc;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 16px;
+    z-index: 35;
+    overflow-x: auto;
+  }
+
+  .filters {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .pill {
+    appearance: none;
+    border: 1px solid rgba(96, 73, 46, 0.36);
+    background: rgba(255, 252, 245, 0.72);
+    color: var(--ink-soft);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 99px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .pill:hover { background: #fff; border-color: var(--ink-soft); }
+  .pill.active {
+    background: #2b2118;
+    border-color: #2b2118;
+    color: #fffaf0;
+  }
+  .pill-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sub-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .search-box {
+    padding: 4px 9px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    background: #fffdf8;
+    color: var(--ink);
+    width: 170px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--gold); }
+
+  /* ============ SCROLLABLE 4X BOARD ============ */
+  .board-scroll {
+    position: fixed;
+    top: calc(var(--hud-h) + var(--sub-h));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: auto;
+    background: var(--paper);
+    cursor: grab;
+    transition: right 0.25s ease;
+  }
+  .board-scroll.dragging { cursor: grabbing; user-select: none; }
+  .board-scroll.drawer-open { right: var(--drawer-w); }
+
+  .board-wrap {
+    position: relative;
+    min-height: 100%;
+  }
+
+  /* Era vertical stripes */
+  .era-bands {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .era-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-right: 1px dashed rgba(96, 73, 46, 0.22);
+  }
+  .era-band:nth-child(even) { background: rgba(110, 82, 48, 0.045); }
+
+  /* Sticky top Era header row */
+  .era-header-row {
+    position: sticky;
+    top: 0;
+    height: var(--era-h);
+    z-index: 20;
+    display: flex;
+    background: #ebe0c8;
+    border-bottom: 1.5px solid var(--border-strong);
+    box-shadow: 0 2px 8px rgba(31, 23, 16, 0.07);
+  }
+
+  .era-corner {
+    position: sticky;
+    left: 0;
+    width: var(--rail-w);
+    flex-shrink: 0;
+    background: #e2d4b8;
+    border-right: 1.5px solid var(--border-strong);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 14px;
+  }
+  .era-corner-top {
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .era-corner-sub {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .era-cols-head {
+    position: relative;
+    flex: 1;
+  }
+
+  .era-head {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 8px;
+    border-right: 1px dashed rgba(96, 73, 46, 0.26);
+  }
+  .era-head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .era-num {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .era-cnt {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .era-note {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Swimlane rows container */
+  .lanes-area {
+    position: relative;
+    z-index: 2;
+  }
+
+  .lane-row {
+    position: absolute;
+    left: 0; right: 0;
+    border-bottom: 1px solid rgba(96, 73, 46, 0.28);
+    pointer-events: none;
+  }
+  .lane-label {
+    position: sticky;
+    left: 0;
+    width: var(--rail-w);
+    height: 100%;
+    background: var(--paper-rail);
+    border-right: 1.5px solid var(--border-strong);
+    border-left: 5px solid transparent;
+    padding: 14px 12px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    z-index: 12;
+    pointer-events: auto;
+  }
+  .lane-title {
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .lane-desc {
+    font-size: 11px;
+    line-height: 1.32;
+    color: var(--ink-muted);
+  }
+  .lane-prog {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* SVG edges layer */
+  #edges-svg {
+    position: absolute;
+    top: var(--era-h);
+    left: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .edge {
+    fill: none;
+    stroke: rgba(68, 50, 30, 0.34);
+    stroke-width: 1.6;
+    transition: opacity 0.16s, stroke 0.16s, stroke-width 0.16s;
+  }
+  .edge.skip {
+    stroke-dasharray: 5 4;
+    stroke: rgba(68, 50, 30, 0.24);
+    stroke-width: 1.35;
+  }
+  .edge.met {
+    stroke: rgba(154, 108, 22, 0.62);
+    stroke-width: 1.9;
+  }
+  .edge.both-active {
+    stroke: #a67518;
+    stroke-width: 2.3;
+  }
+  .edge.hl-anc-met {
+    stroke: #a67518 !important;
+    stroke-width: 3 !important;
+    stroke-dasharray: none !important;
+    opacity: 1 !important;
+  }
+  .edge.hl-anc-miss {
+    stroke: #9c2e20 !important;
+    stroke-width: 2.7 !important;
+    stroke-dasharray: 6 3.5 !important;
+    opacity: 1 !important;
+  }
+  .edge.hl-desc {
+    stroke: #1f5c68 !important;
+    stroke-width: 2.6 !important;
+    stroke-dasharray: none !important;
+    opacity: 1 !important;
+  }
+  .edge.dimmed {
+    opacity: 0.06 !important;
+  }
+
+  /* ============ 4X TECH CARDS ============ */
+  .cards-layer {
+    position: absolute;
+    top: var(--era-h);
+    left: 0;
+    z-index: 8;
+  }
+
+  .card {
+    position: absolute;
+    width: var(--col-w);
+    height: var(--card-h);
+    border-radius: 4px;
+    border: 1.5px solid var(--card-locked-border);
+    background: var(--card-locked-bg);
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px 10px 7px 13px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(31, 23, 16, 0.12);
+    transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease, opacity 0.18s ease, background 0.14s ease;
+    text-align: left;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4.5px;
+    background: var(--disc-color, #5c4936);
+  }
+  .card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(31, 23, 16, 0.18);
+    z-index: 15;
+  }
+
+  /* Card states — ALL high contrast & legible */
+  .card.ready {
+    background: var(--card-ready-bg);
+    border: 2px solid var(--card-ready-border);
+    box-shadow: 0 0 0 2px rgba(207, 156, 50, 0.22), 0 3px 10px rgba(31, 23, 16, 0.12);
+  }
+  .card.progress {
+    background: var(--card-prog-bg);
+    border: 2px solid var(--gold);
+  }
+  .card.mastered {
+    background: var(--card-master-bg);
+    border: 2px solid var(--card-master-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 2px 6px rgba(138, 94, 16, 0.18);
+  }
+  .card.selected {
+    box-shadow: 0 0 0 3px #1f1710, 0 6px 18px rgba(31, 23, 16, 0.24) !important;
+    z-index: 18;
+  }
+  .card.dimmed {
+    opacity: 0.3;
+  }
+  .card.hl-anc-miss {
+    border-color: #9c2e20;
+    box-shadow: 0 0 0 2px rgba(156, 46, 32, 0.24);
+  }
+  .card.hl-anc-met {
+    border-color: #a67518;
+  }
+  .card.hl-desc {
+    border-color: #1f5c68;
+    box-shadow: 0 0 0 2px rgba(31, 92, 104, 0.22);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .card-tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .disc-tag {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .role-tag {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1.5px 5px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .role-tag.keystone { background: rgba(166, 117, 24, 0.22); color: #5e3e04; border: 1px solid rgba(166, 117, 24, 0.45); }
+  .role-tag.urban    { background: var(--crimson-bg); color: #6e2117; border: 1px solid rgba(138, 48, 36, 0.35); }
+  .role-tag.landscape{ background: var(--teal-bg); color: #164048; border: 1px solid rgba(36, 87, 97, 0.35); }
+  .role-tag.elective { background: var(--olive-bg); color: #2f3b2a; border: 1px solid rgba(74, 89, 67, 0.35); }
+
+  .card-pips {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .pip {
+    width: 7px; height: 7px;
+    border: 1.4px solid #4a3824;
+    border-radius: 1.5px;
+    background: rgba(255, 252, 245, 0.85);
+  }
+  .pip.filled {
+    background: var(--gold-bright);
+    border-color: #6b4708;
+  }
+  .check-mark {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b4708;
+    line-height: 1;
+    margin-left: 2px;
+  }
+
+  .card-name {
+    font-family: var(--font-display);
+    font-size: 12.2px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  body.compact .card-name { font-size: 11px; }
+
+  .card-bot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--ink-soft);
+  }
+  .card-impact {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .fork-badge {
+    font-size: 9px;
+    font-weight: 700;
+    color: #1f5c68;
+    background: rgba(31, 92, 104, 0.13);
+    padding: 0.5px 4px;
+    border-radius: 2px;
+  }
+  .card-state {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .card.locked .card-state { color: #523e2a; }
+  .card.ready .card-state { color: #8c5f0b; }
+  .card.progress .card-state { color: #1f5c68; }
+  .card.mastered .card-state { color: #6b4708; }
+
+  .card-prog-bar {
+    position: absolute;
+    left: 4.5px; right: 0; bottom: 0;
+    height: 3px;
+    background: rgba(58, 44, 30, 0.12);
+  }
+  .card-prog-fill {
+    height: 100%;
+    background: var(--gold-bright);
+    transition: width 0.25s ease;
+  }
+
+  /* ============ INSPECTOR DRAWER ============ */
+  .drawer {
+    position: fixed;
+    top: calc(var(--hud-h) + var(--sub-h));
+    right: 0;
+    bottom: 0;
+    width: var(--drawer-w);
+    max-width: 100vw;
+    background: #faf4e8;
+    border-left: 1.5px solid var(--border-strong);
+    box-shadow: -6px 0 28px rgba(31, 23, 16, 0.16);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer.open { transform: translateX(0); }
+
+  .drawer-head {
+    padding: 15px 18px 13px;
+    border-bottom: 1px solid var(--border);
+    background: #f2e8d4;
+    position: relative;
+  }
+  .drawer-close {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 28px; height: 28px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .drawer-close:hover { background: rgba(255,255,255,0.7); border-color: var(--border); color: var(--ink); }
+
+  .d-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+    padding-right: 26px;
+  }
+  .d-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .d-quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-family: var(--font-serif);
+  }
+  .d-desc { font-size: 15.5px; line-height: 1.48; color: var(--ink); }
+
+  .d-meta-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    font-family: var(--font-ui);
+  }
+  .d-stat {
+    background: #fffdf8;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .d-stat-val { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .d-stat-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); margin-top: 1px; }
+
+  .rank-card {
+    background: #fffdf8;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 11px 12px;
+  }
+  .rank-card-top {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-ui); font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .rank-tier { font-size: 14px; line-height: 1.32; color: var(--ink-muted); display: flex; gap: 7px; margin-bottom: 4px; }
+  .rank-tier.earned { color: var(--ink); font-weight: 500; }
+  .rank-tier.next { color: var(--ink-soft); }
+  .rank-roman { font-family: var(--font-display); font-size: 10.5px; font-weight: 700; color: var(--gold); min-width: 18px; }
+
+  .rank-actions { display: flex; gap: 7px; margin-top: 10px; }
+  .btn-primary {
+    flex: 1; justify-content: center; padding: 8px 12px;
+    background: #a67518; border-color: #704c0a; color: #fffaf0;
+  }
+  .btn-primary:hover:not(:disabled) { background: #ba8622; color: #fff; }
+  .btn-primary:disabled { background: #cfc2a9; border-color: #9c8a70; color: #5c4b36; cursor: not-allowed; }
+  .lock-note { margin-top: 7px; font-size: 13.5px; color: var(--crimson); font-style: italic; }
+
+  .sec-lbl {
+    font-family: var(--font-ui); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-muted);
+    margin-bottom: 5px;
+  }
+  .transfer-box {
+    padding: 9px 11px;
+    border-left: 3px solid var(--gold);
+    background: rgba(207, 156, 50, 0.12);
+    font-size: 14.5px; line-height: 1.44; color: var(--ink-soft);
+  }
+  .drill-item {
+    display: flex; gap: 8px; align-items: flex-start;
+    padding: 7px 9px; margin-bottom: 6px;
+    border: 1px solid var(--border); background: #fffdf8; border-radius: 3px;
+    cursor: pointer; font-size: 14.2px; line-height: 1.38;
+  }
+  .drill-item input { margin-top: 4px; accent-color: var(--gold); cursor: pointer; }
+  .drill-item.done span { text-decoration: line-through; color: var(--ink-muted); }
+
+  .mastery-box {
+    padding: 9px 11px; border: 1px dashed var(--border-strong);
+    background: #efe5cf; font-size: 14.2px; line-height: 1.42; font-style: italic; color: var(--ink-soft);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    appearance: none; border: 1px solid var(--border-strong); background: #fffdf8;
+    padding: 4px 8px; border-radius: 3px; font-family: var(--font-ui); font-size: 11px; font-weight: 500;
+    color: var(--ink); cursor: pointer;
+  }
+  .chip:hover { border-color: var(--gold); background: var(--gold-bg); }
+  .chip.met { background: rgba(166, 117, 24, 0.16); border-color: var(--gold); color: #543704; }
+  .chip.missing { background: var(--crimson-bg); border-color: var(--crimson); color: var(--crimson); }
+
+  .notes-area {
+    width: 100%; min-height: 74px; resize: vertical;
+    padding: 8px 10px; font-family: var(--font-serif); font-size: 14.5px;
+    border: 1px solid var(--border-strong); border-radius: 3px; background: #fffdf8; color: var(--ink);
+  }
+
+  /* Video preview cards */
+  .vid-badge {
+    font-size: 9px; font-weight: 700;
+    color: #8a3024; background: rgba(138, 48, 36, 0.12);
+    padding: 0.5px 4px; border-radius: 2px;
+  }
+  .vid-list { display: flex; flex-direction: column; gap: 10px; }
+  .vid-card {
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: #fffdf8;
+    overflow: hidden;
+  }
+  .vid-thumb-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: none;
+    background: #231a12;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .vid-thumb-btn img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+    opacity: 0.92;
+  }
+  .vid-thumb-btn:hover img { transform: scale(1.03); opacity: 1; }
+  .vid-play {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px; height: 35px;
+    border-radius: 8px;
+    background: rgba(31, 23, 16, 0.86);
+    border: 1.5px solid var(--gold-bright);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    transition: background 0.16s, transform 0.16s;
+  }
+  .vid-thumb-btn:hover .vid-play { background: #b3261e; border-color: #fff; transform: translate(-50%, -50%) scale(1.06); }
+  .vid-play::after {
+    content: "";
+    border-style: solid;
+    border-width: 7px 0 7px 13px;
+    border-color: transparent transparent transparent #fffaf0;
+    margin-left: 3px;
+  }
+  .vid-short-tag {
+    position: absolute;
+    top: 7px; right: 7px;
+    font-family: var(--font-ui); font-size: 9px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 2px;
+    background: rgba(31, 23, 16, 0.82); color: #faf4e7;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .vid-frame-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #140f0a;
+  }
+  .vid-frame-wrap iframe {
+    width: 100%; height: 100%;
+    border: none; display: block;
+  }
+  .vid-meta {
+    padding: 8px 10px 9px;
+    font-family: var(--font-ui);
+  }
+  .vid-title {
+    font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--ink);
+  }
+  .vid-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: 3px;
+    font-size: 10.5px; color: var(--ink-muted);
+  }
+  .vid-note {
+    font-family: var(--font-serif); font-size: 13.5px; line-height: 1.35;
+    color: var(--ink-soft); margin-top: 4px;
+  }
+  .vid-ext {
+    color: var(--gold); font-weight: 600; text-decoration: none; white-space: nowrap;
+  }
+  .vid-ext:hover { text-decoration: underline; color: #704c0a; }
+  .vid-file-hint {
+    margin-top: 4px; font-size: 10px; color: var(--ink-muted); font-style: italic;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: #1f1710; color: #faf4e7; border: 1px solid var(--gold-bright);
+    padding: 8px 15px; border-radius: 3px; font-size: 11.5px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1020px) {
+    .brand-sub, .rank-block { display: none; }
+    .board-scroll.drawer-open { right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hud">
+  <div class="brand">
+    <div>
+      <div class="brand-title">Atlas Aquarellae</div>
+      <div class="brand-sub">4X Era &amp; Dependency Tech Tree</div>
+    </div>
+  </div>
+
+  <div class="rank-block">
+    <div class="rank-row">
+      <span class="rank-title" id="hud-rank-title">Lv. 1 · Draftsman</span>
+      <span class="rank-nums" id="hud-rank-nums">0 / 90 · 0 / 51</span>
+    </div>
+    <div class="xp-bar"><div class="xp-fill" id="hud-xp-fill"></div></div>
+  </div>
+
+  <div class="hud-right">
+    <div class="seg-group" title="Group horizontal rows by foundational priority or by watercolor discipline">
+      <button class="seg-btn active" id="mode-track">By Track</button>
+      <button class="seg-btn" id="mode-disc">By Discipline</button>
+    </div>
+
+    <button class="btn" id="btn-compact" title="Toggle compact card density">Compact</button>
+
+    <a class="btn" href="index.html" title="Switch back to the Skyrim-style Star Atlas (shares saved progress)">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9"/></svg>
+      Star Atlas
+    </a>
+  </div>
+</header>
+
+<div class="subbar">
+  <div class="filters" id="filters">
+    <button class="pill active" data-filter="all">All (51)</button>
+    <button class="pill" data-filter="keystone"><span class="pill-dot" style="background:#a67518"></span>Keystones (22)</button>
+    <button class="pill" data-filter="urban"><span class="pill-dot" style="background:#8a3024"></span>Urban Ink (11)</button>
+    <button class="pill" data-filter="landscape"><span class="pill-dot" style="background:#245761"></span>Landscape (8)</button>
+    <button class="pill" data-filter="elective"><span class="pill-dot" style="background:#4a5943"></span>Electives (10)</button>
+    <button class="pill" data-filter="fork"><span class="pill-dot" style="background:#1f5c68"></span>⑂ Branch Points</button>
+    <button class="pill" data-filter="ready" id="pill-ready"><span class="pill-dot" style="background:#cf9c32"></span>Ready (4)</button>
+  </div>
+
+  <div class="sub-right">
+    <button class="btn" id="btn-lines" title="Toggle dependency connector lines">Lines: All</button>
+    <input type="text" class="search-box" id="search-box" placeholder="Filter skills…" autocomplete="off" />
+    <button class="btn" id="btn-export" title="Export progress JSON">Export</button>
+    <button class="btn" id="btn-import" title="Import progress JSON">Import</button>
+    <input type="file" id="import-file" accept="application/json" style="display:none" />
+  </div>
+</div>
+
+<main class="board-scroll" id="board-scroll">
+  <div class="board-wrap" id="board-wrap">
+    <div class="era-header-row" id="era-header-row">
+      <div class="era-corner">
+        <div class="era-corner-top" id="corner-top">Lanes · By Track</div>
+        <div class="era-corner-sub">Drag or scroll →</div>
+      </div>
+      <div class="era-cols-head" id="era-cols-head"></div>
+    </div>
+    <div class="era-bands" id="era-bands"></div>
+    <div class="lanes-area" id="lanes-area"></div>
+    <svg id="edges-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="cards-layer" id="cards-layer"></div>
+  </div>
+</main>
+
+<aside class="drawer" id="drawer" aria-label="Skill details">
+  <div class="drawer-head">
+    <button class="drawer-close" id="drawer-close" aria-label="Close">×</button>
+    <div class="d-eyebrow" id="d-eyebrow"></div>
+    <h2 class="d-title" id="d-title"></h2>
+    <div class="d-quote" id="d-quote"></div>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'atlas_aquarellae_save_v1';
+
+  const TIER_NAMES = ['', 'Novice', 'Apprentice', 'Adept', 'Expert', 'Master'];
+  const ROMANS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+
+  const PAINTER_TITLES = [
+    [0,  'Draftsman at the Brink'],
+    [2,  'Initiate of the Wet Edge'],
+    [6,  'Apprentice of the Bead'],
+    [12, 'Student of the Drying Clock'],
+    [20, 'Journeyman of Wash'],
+    [30, 'Keeper of the White Paper'],
+    [42, 'Adept of Light & Pigment'],
+    [55, 'Architect of Shadow'],
+    [68, 'Master of the Wet Sky'],
+    [80, 'Savant of Ink & Atmosphere'],
+    [90, 'Grand Cartographer of Wash']
+  ];
+
+  const CONSTELLATIONS = [
+    {
+      id: 'water',
+      roman: 'I',
+      name: 'The Vessel & The Tide',
+      short: 'Vessel & Tide',
+      domain: 'Water, Paper & Wash',
+      group: 'foundation',
+      color: '#2b4a6f',
+      wash: 'rgba(43, 74, 111, 0.14)',
+      wash2: 'rgba(68, 116, 152, 0.09)',
+      cx: 400, cy: 1095,
+      focus: { x: 400, y: 1115, w: 690, h: 720 },
+      labelPos: { x: 400, y: 1425 }
+    },
+    {
+      id: 'color',
+      roman: 'II',
+      name: 'The Alchemist',
+      short: 'Alchemist',
+      domain: 'Pigment, Mixing & Color',
+      group: 'foundation',
+      color: '#9e621d',
+      wash: 'rgba(181, 114, 34, 0.14)',
+      wash2: 'rgba(214, 156, 56, 0.09)',
+      cx: 980, cy: 1120,
+      focus: { x: 980, y: 1135, w: 690, h: 720 },
+      labelPos: { x: 980, y: 1442 }
+    },
+    {
+      id: 'value',
+      roman: 'III',
+      name: 'The Lantern',
+      short: 'Lantern',
+      domain: 'Value, Light & Inversion',
+      group: 'foundation',
+      color: '#6b4125',
+      wash: 'rgba(110, 68, 39, 0.13)',
+      wash2: 'rgba(156, 108, 66, 0.09)',
+      cx: 1580, cy: 1120,
+      focus: { x: 1580, y: 1135, w: 690, h: 720 },
+      labelPos: { x: 1580, y: 1442 }
+    },
+    {
+      id: 'brush',
+      roman: 'IV',
+      name: 'The Brushhand',
+      short: 'Brushhand',
+      domain: 'Mark-Making, Edges & Control',
+      group: 'foundation',
+      color: '#3a5e3f',
+      wash: 'rgba(62, 97, 66, 0.14)',
+      wash2: 'rgba(104, 134, 78, 0.09)',
+      cx: 2180, cy: 1095,
+      focus: { x: 2180, y: 1115, w: 690, h: 720 },
+      labelPos: { x: 2180, y: 1425 }
+    },
+    {
+      id: 'landscape',
+      roman: 'V',
+      name: 'The Horizon',
+      short: 'Horizon',
+      domain: 'Landscape & Atmosphere',
+      group: 'discipline',
+      color: '#2b616b',
+      wash: 'rgba(46, 102, 112, 0.14)',
+      wash2: 'rgba(84, 146, 152, 0.09)',
+      cx: 840, cy: 465,
+      focus: { x: 845, y: 420, w: 860, h: 660 },
+      labelPos: { x: 865, y: 138 }
+    },
+    {
+      id: 'urban',
+      roman: 'VI',
+      name: 'The Cartographer',
+      short: 'Cartographer',
+      domain: 'Ink, Line & Urban Wash',
+      group: 'discipline',
+      color: '#88382f',
+      wash: 'rgba(140, 59, 50, 0.13)',
+      wash2: 'rgba(182, 98, 68, 0.09)',
+      cx: 1730, cy: 450,
+      focus: { x: 1730, y: 405, w: 820, h: 670 },
+      labelPos: { x: 1750, y: 102 }
+    }
+  ];
+
+  const SKILLS = [
+    /* ================= I. THE VESSEL & THE TIDE (9) ================= */
+    {
+      id: 'w1', c: 'water', tier: 1, x: 400, y: 1335, max: 1, req: [],
+      name: 'Paper & Prep',
+      quote: 'Before pigment meets water, the surface decides half the outcome.',
+      desc: 'Understand 100% cotton vs. wood-pulp cellulose, cold press vs. hot press vs. rough tooth, and why 300gsm (140lb) paper holds a bead without buckling. Tape your sheet cleanly and tilt the board 15–20° so gravity works for you.',
+      ranks: ['Set up a taped, tilted 100% cotton cold-press workstation and compare cotton vs. cellulose drying.'],
+      transfer: 'In graphite, paper is passive. In watercolor, 100% cotton paper is half the instrument — it holds moisture evenly for minutes instead of puddling and drying in seconds. Never judge your skill on cheap pulp paper.',
+      drills: [
+        'Paint the exact same wet wash side-by-side on a cotton swatch and a cellulose swatch; time how long each stays glossy.',
+        'Tape a quarter-sheet to a rigid board with painter’s tape and prop the top edge up ~2 inches (15–20°).',
+        'Test two water jars (dirty rinse vs. clean wet-in-wet) and keep a folded cotton rag beside your palette.'
+      ],
+      mastery: 'You can prep a flat, cleanly taped, tilted sheet in two minutes and explain how cold-press cotton behaves differently from cellulose.'
+    },
+    {
+      id: 'w2', c: 'water', tier: 2, x: 265, y: 1225, max: 3, req: ['w1'],
+      name: 'The Five Consistencies',
+      quote: 'Master the ratio of water to pigment, and the medium obeys.',
+      desc: 'Calibrate your palette puddles across Joseph Zbukvic’s classic five viscosities: Tea (pale first wash), Coffee (light midtone), Milk (solid midtone/shadow), Cream (rich darks), and Butter (thickest accents straight from the well).',
+      ranks: [
+        'Tea to Milk — reliably mix the three core wash strengths in palette wells.',
+        'Cream to Butter — load thick, dark, streak-free strokes without flooding the sheet.',
+        'Blind Calibration — gauge your mix by sheen and brush drag before touching paper.'
+      ],
+      transfer: 'Think of these as your pencil grades (4H, HB, 2B, 4B, 8B) — except you cannot just press harder on the paper. Value is decided in the palette puddle before the brush lands.',
+      drills: [
+        'Paint a 5-step consistency ladder (Tea → Butter) using a single dark pigment like Ultramarine or Burnt Umber.',
+        'Repeat the ladder with a granulating blue and a staining red; notice how some pigments drink more water.',
+        'Mix a "Milk" puddle large enough to cover a postcard twice — running out mid-wash is the #1 beginner trap.'
+      ],
+      mastery: 'You can mix any of the five consistencies on demand and accurately predict its dried value before laying it down.'
+    },
+    {
+      id: 'w3', c: 'water', tier: 2, x: 535, y: 1225, max: 2, req: ['w1'],
+      name: 'Flat Wash & The Bead',
+      quote: 'Let gravity carry the river; never chase what is already drying.',
+      desc: 'Lay a perfectly even, luminous, streak-free rectangle by guiding a shimmering pool of paint (the "bead") down a tilted board in overlapping horizontal passes, then wick away the final bead with a thirsty brush.',
+      ranks: [
+        'Small Swatches — clean, even 3×4 inch flat washes with no streaks or blooms.',
+        'Broad Coverage — steady quarter-sheet flat wash while recharging the brush mid-way.'
+      ],
+      transfer: 'Unlike charcoal, where you can smooth out patchy areas endlessly, going back into a half-dry watercolor wash leaves ugly scars. Once a pass is behind the bead, leave it completely alone.',
+      drills: [
+        'Draw six 3×4 inch boxes; paint flat washes in Tea, Coffee, and Milk on a 15° tilted board.',
+        'Practice the "thirsty brush" lift along the bottom edge to drink up the leftover bead before it runs back upward.',
+        'Do one wash intentionally on a flat (0°) board to feel why tilt matters.'
+      ],
+      mastery: 'Your dried flat washes are uniform from top to bottom with zero hard streaks, zebra stripes, or bottom-edge backruns.'
+    },
+    {
+      id: 'w4', c: 'water', tier: 3, x: 210, y: 1095, max: 2, req: ['w2', 'w3'],
+      name: 'Paper Wetness Stages',
+      quote: 'Read the gleam of the paper like a sailor reads the wind.',
+      desc: 'Tilt your head to read the surface sheen across the five stages of the "drying clock": Soaked/Puddled, Glossy (mirror sheen), Satin/Damp (velvet sheen, no standing water), Matte/Cool (the danger zone!), and Bone Dry.',
+      ranks: [
+        'Spotting the Sheen — identify all five stages visually and with the back-of-the-hand coolness test.',
+        'Matching Ratio to Stage — pair wetter paint with wetter paper, and thicker paint with damper paper.'
+      ],
+      transfer: 'Drawing has no timer; watercolor does. Learning to leave the paper untouched during the "matte/cool danger zone" prevents 90% of muddy, overworked passages.',
+      drills: [
+        'The Clock Strip: wet a long rectangle with clean water. Every 90 seconds, drop one horizontal stroke of Milk-consistency pigment across it until bone dry. Label each mark with its sheen stage.',
+        'Touch the back of your knuckles to a "dry-looking" wash; notice that if it feels cool, it is still damp inside the fibers.',
+        'Test dropping watery Tea into Satin paper vs. thick Cream into Satin paper — watch which one blooms.'
+      ],
+      mastery: 'You can glance across your sheet at a low angle and immediately decide whether to drop paint in, hold still, or glaze.'
+    },
+    {
+      id: 'w5', c: 'water', tier: 3, x: 400, y: 1110, max: 1, req: ['w3'],
+      name: 'Graded Wash',
+      quote: 'A seamless breath from twilight indigo to sunlit paper.',
+      desc: 'Transition smoothly from saturated pigment to pure clean water by progressively diluting the bead on each downward pass — the indispensable foundation for clear skies and soft backdrops.',
+      ranks: ['Execute smooth top-to-bottom graded washes without visible horizontal steps or bands.'],
+      transfer: 'This is the watercolor twin of a smooth charcoal gradient strip, achieved in a single timed descent rather than twenty layers of cross-hatching and blending.',
+      drills: [
+        'Paint three 4×6 inch graded washes in Cerulean or Ultramarine, fading smoothly from Milk at the top to pure white at the bottom.',
+        'Try an inverted wash: tape upside-down and grade from rich horizon glow upward into pale clear water.'
+      ],
+      mastery: 'You can lay a continuous gradient across a postcard-sized rectangle with no abrupt jumps in value.'
+    },
+    {
+      id: 'w6', c: 'water', tier: 3, x: 590, y: 1095, max: 1, req: ['w3'],
+      name: 'Wet-on-Dry & Crisp Layering',
+      quote: 'Patience buys the sharpest edge in painting.',
+      desc: 'Paint cleanly over bone-dry paper or a completely dried prior wash to create crisp, geometric, razor-sharp edges without disturbing the layer beneath. Essential for architecture, cast shadows, and focal accents.',
+      ranks: ['Layer 3 overlapping crisp shapes over dry washes with zero bleeding or lifting of the underlayer.'],
+      transfer: 'This is where your draftsman’s control feels instantly at home. The only catch: keep strokes brisk and one-pass so you do not re-wet and stir up the dried pigment below.',
+      drills: [
+        'Paint three overlapping geometric ribbons (like stacked linen or architectural planes), letting each dry 100% between passes.',
+        'Practice "one-stroke overlap" across a pale warm wash with a crisp cool shadow band — no scrubbing back and forth.'
+      ],
+      mastery: 'Your dry-over-dry edges are razor crisp, and the underlying wash remains glowing and undisturbed.'
+    },
+    {
+      id: 'w7', c: 'water', tier: 4, x: 255, y: 970, max: 3, req: ['w4'],
+      name: 'Wet-in-Wet & Soft Blooms',
+      quote: 'Guide the current without fighting its will.',
+      desc: 'Charge pigment into pre-wet glossy or satin paper to yield velvety, diffused transitions, distant mist, and glowing skies. Learn the golden rule: to avoid unwanted cauliflowers/backruns, never drop *wetter* paint into a *drier* wash.',
+      ranks: [
+        'Soft Charging — drop pigment into glossy paper for controlled, dreamy diffusion.',
+        'Controlled Spread — paint softer shapes into satin paper that hold their form without running away.',
+        'Backrun Mastery — prevent accidental cauliflowers, and trigger intentional blooms for texture when desired.'
+      ],
+      transfer: 'Where charcoal creates soft atmospheric edges through physical abrasion, watercolor creates them through fluid diffusion — softer and more luminous than any human hand could blend.',
+      drills: [
+        'Wet a square to a glossy sheen, drop three dots of Milk-thick pigment, and tilt the board to steer them into soft misty bands.',
+        'Wait for the satin stage and paint three soft "distant hills" that fuzz gently at the edges without exploding across the page.',
+        'On a scrap sheet, intentionally drop a clean water bead into a damp wash to study exact backrun anatomy.'
+      ],
+      mastery: 'You can predictably control how far a stroke will spread in wet paper and keep unwanted backruns out of your skies.'
+    },
+    {
+      id: 'w8', c: 'water', tier: 4, x: 480, y: 970, max: 2, req: ['w5', 'w7'],
+      name: 'Variegated Wash',
+      quote: 'Let two colors meet on the paper and sing a third.',
+      desc: 'Mingle two or three hues directly inside a single living bead so they blend organically on the sheet — avoiding flat, dead, over-mixed palette areas. Crucial for warm-to-cool skies and lively urban washes.',
+      ranks: [
+        'Two-Color Mingle — smoothly transition warm (Raw Sienna/Rose) into cool (Ultramarine/Cerulean) without turning grey mud.',
+        'Three-Color Harmony — charge a third accent hue seamlessly into an active bead using tilt and gravity.'
+      ],
+      transfer: 'Think of this as giving a single value shape internal "vibration" — just like varied charcoal grain keeps a shadow from looking like flat digital grey.',
+      drills: [
+        'Paint a golden-hour sky: Cerulean at top, a whisper of clean water/Rose in the middle (so blue + yellow don’t turn green!), and warm Raw Sienna at the horizon.',
+        'Paint a single "connected wall wash" mingling Yellow Ochre, Burnt Sienna, and touches of Ultramarine with zero brush-stirring.'
+      ],
+      mastery: 'Your multi-color washes stay luminous and alive, mingling smoothly on the paper without turning murky.'
+    },
+    {
+      id: 'w9', c: 'water', tier: 5, x: 390, y: 855, max: 1, req: ['w6', 'w8'], capstone: true,
+      name: 'Mastery of the Bead',
+      quote: 'One unbroken breath of light across the entire sheet.',
+      desc: 'Unite every foundational wash skill into a single continuous, connected "first wash" across an entire quarter-sheet — steering one active bead from top to bottom, shifting hue and warmth on the fly while cleanly dodging reserved dry whites.',
+      ranks: ['Complete a full quarter-sheet continuous connected first wash with varied hue and crisp reserved dry highlights.'],
+      transfer: 'This is the signature move of master watercolorists: unifying the whole composition in one cohesive light-filled pass before a single detail exists.',
+      drills: [
+        'Sketch a simple sunlit cottage or street corner with 3 small white highlights (a gable, a roof edge, a window frame).',
+        'Pre-mix three generous Tea/Coffee puddles, then sweep one unbroken bead from sky down through walls and ground, painting cleanly around your three whites.'
+      ],
+      mastery: 'Your entire first wash reads as a single, luminous, connected atmosphere with zero dry-edge seams and crisp saved whites.'
+    },
+
+    /* ================= II. THE ALCHEMIST (8) ================= */
+    {
+      id: 'c1', c: 'color', tier: 1, x: 980, y: 1355, max: 1, req: [],
+      name: 'Pigment Anatomy',
+      quote: 'Not all blues are kin; read the alchemy printed on the tube.',
+      desc: 'Decode artist-grade tube labels: pigment index codes (e.g., PB29 French Ultramarine, PBr7 Burnt Sienna, PY43 Yellow Ochre), transparency vs. opacity, staining vs. lifting, granulation, and ASTM lightfastness. Prefer single-pigment tubes.',
+      ranks: ['Build a swatch card for your palette recording pigment code, transparency (over a waterproof ink line), and lifting behavior.'],
+      transfer: 'You know the difference between willow charcoal, compressed charcoal, and 6B graphite. Tube pigments have equally distinct physical personalities — mineral rocks vs. synthetic dyes.',
+      drills: [
+        'Draw a thick waterproof black ink line across a swatch card; paint each of your colors over it to rank transparency vs. opacity.',
+        'Once dry, scrub a tiny damp stripe across each swatch and blot with tissue to see which pigments lift cleanly and which stain.',
+        'Record the Pigment Index code (PB, PR, PY, PBr, PG) beneath every pan in your palette.'
+      ],
+      mastery: 'You know at a glance which pigments on your palette are transparent vs. opaque, staining vs. lifting, and granulating vs. smooth.'
+    },
+    {
+      id: 'c2', c: 'color', tier: 2, x: 825, y: 1245, max: 2, req: ['c1'],
+      name: 'The Split-Primary Triad',
+      quote: 'Six honest pigments can conjure the entire visible world.',
+      desc: 'Master a warm and cool version of yellow, red, and blue (e.g., Hansa Yellow Light / New Gamboge, Quinacridone Rose / Pyrrol Scarlet, Phthalo or Cerulean Blue / French Ultramarine) so you can mix both clean vivid hues and subtle earthy ones.',
+      ranks: [
+        'The Six-Color Wheel — mix clean secondaries by pairing "leaning" primaries (e.g., Ultramarine + Rose for vivid violet).',
+        'The Mixing Matrix — map every pairwise combination in your palette so you never guess mid-painting.'
+      ],
+      transfer: 'Moving from monochrome to color is the biggest leap for a draftsman. Keeping your palette small (6–8 tubes) prevents decision paralysis and automatically teaches harmonic mixing.',
+      drills: [
+        'Paint a 12-hue color wheel using only your 6 split primaries.',
+        'Paint a full N×N mixing chart of your palette (rows vs. columns); keep it tucked inside your sketchbook as a field reference.',
+        'Compare a clean mix (Ultramarine + Quin. Rose) against a muted mix (Cerulean + Pyrrol Scarlet).'
+      ],
+      mastery: 'You can point to any target hue in a reference photo and immediately pick the two pigments that produce it cleanly.'
+    },
+    {
+      id: 'c3', c: 'color', tier: 2, x: 1135, y: 1245, max: 2, req: ['c1'],
+      name: 'Taming Neutrals & Greys',
+      quote: 'There is no dead black in sunlight — only luminous, breathing grey.',
+      desc: 'Mix rich, nuanced greys, stone tones, and browns by combining complementary pigments — starting with the watercolorist’s greatest duo: French Ultramarine + Burnt Sienna. Banish flat tube black and muddy over-stirring.',
+      ranks: [
+        'The Golden Duo — mix a seamless spectrum from cool slate blue through neutral charcoal-grey to warm chestnut brown.',
+        'Chromatic Neutrals — create three distinct "mother greys" from different pairs (e.g., Alizarin + Sap Green, Violet + Ochre).'
+      ],
+      transfer: 'This bridges straight from your charcoal world! A painting’s beauty comes 80% from gorgeous, quiet, temperature-shifting greys — especially in stone cities and cloudy landscapes.',
+      drills: [
+        'Paint a 7-step bridge from pure French Ultramarine to pure Burnt Sienna; notice the velvety dark neutral right in the center.',
+        'Paint a quick monochrome urban thumbnail using *only* Ultramarine + Burnt Sienna, shifting slightly warmer in sunlit stone and cooler in cast shadows.'
+      ],
+      mastery: 'You can shift any grey warmer or cooler on command, and your neutrals glow instead of looking flat or chalky.'
+    },
+    {
+      id: 'c4', c: 'color', tier: 3, x: 980, y: 1140, max: 2, req: ['c2', 'c3'],
+      name: 'Temperature & Shift',
+      quote: 'Warm light casts cool shadows; cool overcast skies kiss shadows warm.',
+      desc: 'See every color relatively as warmer or cooler than its neighbor. Keep paintings alive by introducing gentle temperature shifts *inside* a single shape (even a white plaster wall or grey shadow) rather than flat local color.',
+      ranks: [
+        'Light vs. Shadow Polarity — pair warm sunlit surfaces against cool cast shadows consistently.',
+        'Relative Temperature — shift warm-to-cool within a single shadow or neutral wall to create reflected light.'
+      ],
+      transfer: 'Value tells the viewer *what* an object is; temperature tells them *what the air feels like*. Your value skill does the heavy lifting — temperature is the magic overlay.',
+      drills: [
+        'Paint the same simple white cube (or mug) twice: once in warm golden-afternoon light (cool blue shadow), once in cool north-window light (warmer brown-grey shadow).',
+        'Paint a grey street shadow that starts cool violet-blue near a building and shifts subtly warmer with reflected ochre bounce light near the curb.'
+      ],
+      mastery: 'Your shadows feel filled with ambient light and air rather than looking like the wall color darkened with black.'
+    },
+    {
+      id: 'c5', c: 'color', tier: 3, x: 1175, y: 1105, max: 1, req: ['c3', 'w2'],
+      name: 'Luminous Darks',
+      quote: 'Deepest shadow should still drink the light, never look like mud.',
+      desc: 'Mix rich, velvety, 9/10 darks in a single confident Cream-consistency pass using transparent dark-leaning pigments (Ultramarine, Burnt Sienna, Phthalo Blue, Burnt Umber, Quinacridone Rose, Indigo).',
+      ranks: ['Create three distinct, jewel-like transparent darks (cool, warm, neutral) that dry velvety with zero chalkiness.'],
+      transfer: 'In charcoal, getting a deep 8B black is effortless. In watercolor, timid learners layer five weak washes and get mud. Go bold and mix thick *once*.',
+      drills: [
+        'Mix and swatch three rich darks in Cream consistency: Ultramarine + Burnt Sienna, Phthalo Blue + Burnt Umber, and Ultramarine + Quin. Rose + a touch of Yellow.',
+        'Drop tiny accents of those darks into a simple doorway/window study to make the sunlit paper pop.'
+      ],
+      mastery: 'Your darkest passages dry deep, crisp, and transparent without requiring muddy over-painting or tube black.'
+    },
+    {
+      id: 'c6', c: 'color', tier: 4, x: 785, y: 1105, max: 1, req: ['c1', 'w7'],
+      name: 'Granulation & Settling',
+      quote: 'Let heavy minerals settle into the valleys of the paper.',
+      desc: 'Harness naturally flocculating, heavy mineral pigments (French Ultramarine, Cobalt Blue, Raw Umber, Burnt Umber, Buff Titanium, Lunar Black) in generous water on cold-press cotton to conjure effortless texture for stone, stucco, bark, and stormy skies.',
+      ranks: ['Predictably coax rich mineral granulation (and two-tone separating mixes) on cold-press paper without over-brushing.'],
+      transfer: 'Think of granulation as the watercolor equivalent of dragging the broad side of a charcoal stick over toothy laid paper — instant organic texture without drawing a single pebble.',
+      drills: [
+        'Pair a heavy granulating pigment with a lighter staining pigment (e.g., Ultramarine + Burnt Sienna or Cobalt + Quin. Rose) in a wet tilted swatch and watch them separate as they dry.',
+        'Paint an old weathered stone wall swatch using Raw Umber + Ultramarine; resist touching it while it settles.'
+      ],
+      mastery: 'You can intentionally trigger expressive granulation for masonry, rocks, and foliage simply through pigment choice and water volume.'
+    },
+    {
+      id: 'c7', c: 'color', tier: 4, x: 890, y: 980, max: 2, req: ['c4', 'w6'],
+      name: 'Transparent Glazing',
+      quote: 'Stained glass laid in thin veils, one luminous pane upon another.',
+      desc: 'Apply thin, transparent Tea/Coffee washes over bone-dry layers to mix colors optically on the paper — shifting a bright shape warmer, cooling a distant hill, or deepening a shadow while preserving glow.',
+      ranks: [
+        'Optical Mixing — glaze two transparent hues (e.g., yellow over dry rose) to create glowing new color.',
+        'Atmospheric Veil — unify an overly busy passage or push a building into shadow with a single clean, brisk glaze.'
+      ],
+      transfer: 'Glazing is watercolor’s version of fine layered shading — except each pass must be transparent and laid with one gentle, decisive stroke so you don’t wake up the layer underneath.',
+      drills: [
+        'Paint a 3-color glazing grid (Yellow, Rose, Blue strips horizontally; dry completely; glaze the same three vertically) and admire the glowing intersections.',
+        'Paint a warm sunlit facade, let it dry, then glaze a single crisp, cool Ultramarine+Rose cast shadow straight across windows, stone, and door.'
+      ],
+      mastery: 'You can glaze cleanly over dried work without lifting or muddying the layer below, and you know when to stop.'
+    },
+    {
+      id: 'c8', c: 'color', tier: 5, x: 1030, y: 875, max: 1, req: ['c5', 'c7'], capstone: true,
+      name: 'Limited-Palette Harmony',
+      quote: 'Constraint is the surest path to effortless color unity.',
+      desc: 'Paint a complete, convincing, atmospheric scene using only 3 pigments (plus one optional tiny accent) — such as the classic Zorn/urban triad of French Ultramarine, Burnt Sienna, and Yellow Ochre.',
+      ranks: ['Complete a full painting (landscape or urban scene) using strictly 3 pigments, hitting the full value and temperature range.'],
+      transfer: 'A 3-pigment palette is the ultimate bridge from charcoal to full-color painting: every color in the scene shares the same DNA, so nothing can ever clash.',
+      drills: [
+        'Set aside every tube except French Ultramarine, Burnt Sienna, and Yellow Ochre.',
+        'Paint a sunlit street corner or countryside road; notice how Ultramarine + Ochre even yields gorgeous muted olive greens.'
+      ],
+      mastery: 'You can execute a rich, cohesive, museum-worthy color study from just three pigments without feeling limited.'
+    },
+
+    /* ================= III. THE LANTERN (8) ================= */
+    {
+      id: 'v1', c: 'value', tier: 1, x: 1580, y: 1355, max: 1, req: [],
+      name: 'The Inverted Mindset',
+      quote: 'The paper is your sun; every stroke is a curtain you draw across it.',
+      desc: 'Internalize watercolor’s defining reversal: work strictly from lightest light to darkest dark. Instead of adding white highlights at the end with an eraser or chalk, you *protect* the bare white paper from the very first brushstroke.',
+      ranks: ['Plan and execute a simple still life strictly light-to-dark with zero white paint or erasing.'],
+      transfer: 'Your #1 mental pivot! In charcoal, you can sculpt lights back out with a kneaded eraser. In watercolor, the brightest whites are decisions made *before* your brush gets wet.',
+      drills: [
+        'Before painting a simple mug or apple, lightly circle the 2–3 pure white specular highlights with a soft 2H pencil and whisper "DO NOT TOUCH."',
+        'Paint the object in 3 ascending value steps from pale Tea to rich Milk, never entering those circled whites.'
+      ],
+      mastery: 'You naturally scan any subject by asking "What stays white paper, and what is the lightest wash?" before picking up a brush.'
+    },
+    {
+      id: 'v2', c: 'value', tier: 2, x: 1405, y: 1245, max: 2, req: ['v1'],
+      name: 'The Drying Shift',
+      quote: 'What gleams bold while wet dries twenty paces quieter.',
+      desc: 'Anticipate and compensate for watercolor’s notorious 20–40% value drop as water evaporates and pigment settles into cotton fibers (especially noticeable in earth colors and granulating blues). Paint slightly darker and richer than feels comfortable.',
+      ranks: [
+        'Measuring the Shift — compare wet vs. dried swatches across your core pigments.',
+        'Brave Calibration — lay down midtones and darks bold enough on the first pass so they dry right on target.'
+      ],
+      transfer: 'In graphite, what you see is what you get. In watercolor, "washed-out" beginner paintings almost always happen because the artist stopped as soon as the *wet* paint looked right.',
+      drills: [
+        'Paint a 5-step value scale in Burnt Sienna and another in Ultramarine; take a quick phone photo while wet, then compare when bone dry.',
+        'On a quick shadow study, intentionally push your shadow puddle 25% darker than your gut tells you, and evaluate only after 15 minutes.'
+      ],
+      mastery: 'Your dried paintings retain strong contrast and punch instead of fading into pale, timid midtones.'
+    },
+    {
+      id: 'v3', c: 'value', tier: 2, x: 1580, y: 1225, max: 3, req: ['v1', 'w3'],
+      name: 'Three-Value Monochrome',
+      quote: 'Value does all the work; color merely takes the credit.',
+      desc: 'Distill any complex scene into a rapid 3-value monochrome thumbnail (1: White/Light, 2: Connected Midtone, 3: Dark Accents) using a single dark pigment like Payne’s Grey, Sepia, or Neutral Tint.',
+      ranks: [
+        'Simple Shapes — boil a photo down into 3 crisp value zones on a 2×3 inch thumbnail.',
+        'Connected Shapes — link separate shadows and darks into one readable, flowing pattern.',
+        'Pre-Flight Habit — knock out a 5-minute value study before starting any full-color painting.'
+      ],
+      transfer: 'Your absolute superpower! Your charcoal value-sketching instinct transfers 100% here — this single skill will make your early watercolors look years ahead of schedule.',
+      drills: [
+        'Paint four 5-minute postcards (2 landscapes, 2 urban scenes) using *only* Ultramarine + Burnt Sienna in 3 strict values.',
+        'Squint hard at your reference photo until details vanish; map only the big white, midtone, and dark interlocking shapes.',
+        'Check your thumbnail from arm’s length: if it reads clearly in monochrome, it will succeed in color.'
+      ],
+      mastery: 'You can simplify any busy streetscape or landscape into a compelling, unmistakable 3-value pattern in under 10 minutes.'
+    },
+    {
+      id: 'v4', c: 'value', tier: 3, x: 1755, y: 1245, max: 2, req: ['v1', 'w6'],
+      name: 'Preserving the White',
+      quote: 'Leave room for the light to breathe; sparkle lives in untouched paper.',
+      desc: 'Confidently paint *around* bright shapes — sunlit roof edges, window mullions, lamp posts, sailboats, café umbrellas, and water sparkles — using the needle tip of a round brush instead of relying on stiff masking fluid.',
+      ranks: [
+        'Simple Cutouts — cleanly save crisp white geometric shapes inside an active wash.',
+        'Sparkling Details — preserve lively, slightly irregular broken whites (sunlit people, window glints, eaves) without stalling the bead.'
+      ],
+      transfer: 'Think of saving whites like careful reverse contour drawing: your brush traces the *outside* boundary of the light shape while keeping the puddle alive behind it.',
+      drills: [
+        'Paint a lively sky/backdrop wash cleanly around a cluster of 5 overlapping white paper rectangles (like sunlit Mediterranean buildings or sails).',
+        'Leave tiny, intentional slivers of bare white paper along the sunlit rim of a tree trunk, lamppost, and rooftop.'
+      ],
+      mastery: 'Your paintings sparkle with crisp, organic, naturally reserved whites — no rubbery masking-fluid borders required.'
+    },
+    {
+      id: 'v5', c: 'value', tier: 3, x: 1515, y: 1085, max: 2, req: ['v3', 'v4'],
+      name: 'The Three-Stage Architecture',
+      quote: 'Light first, form second, punctuation last.',
+      desc: 'Structure every painting as a disciplined three-pass workflow: Stage 1) The luminous, connected light/tea wash (leaving whites). Dry. Stage 2) The big connected midtones & cast shadow shapes. Dry. Stage 3) Crisp dark accents, focal callouts & tiny sparks.',
+      ranks: [
+        'Clear Separation — complete a painting with three unmistakable, fully dried passes.',
+        'Knowing When to Stop — execute Stage 3 with restraint so the painting stays fresh and airy.'
+      ],
+      transfer: 'This replaces the additive back-and-forth of charcoal drawing with a clear architectural blueprint. Once you lock into this rhythm, panic disappears.',
+      drills: [
+        'Paint a simple barn or street corner strictly in 3 timed stages (10 min / 12 min / 8 min), drying completely between stages.',
+        'Before Stage 3, pause for 60 seconds and ask: "Which 5 dark strokes will finish this?" — then stop right after making them.'
+      ],
+      mastery: 'Every painting you begin has a clear 3-stage plan, preventing overworking and keeping washes transparent and fresh.'
+    },
+    {
+      id: 'v6', c: 'value', tier: 4, x: 1780, y: 1100, max: 1, req: ['v4'],
+      name: 'Lifting & Rescue',
+      quote: 'Know how to reclaim a lost ray of light — without bruising the paper.',
+      desc: 'Gently lift pigment back out using a damp "thirsty" brush, clean tissue blot, or soft damp synthetic flat to soften a harsh edge, lift soft clouds, or rescue an accidentally covered highlight. Respect paper tooth and stop before pilling.',
+      ranks: ['Cleanly lift both wet (tissue/thirsty brush) and dry (damp scrub + blot) highlights on non-staining pigments.'],
+      transfer: 'This is your nearest cousin to a kneaded eraser — though far gentler and only truly effective on *non-staining* pigments (like Ultramarine, Cerulean, Raw Sienna, Burnt Sienna).',
+      drills: [
+        'Wet-lifting: paint a graded sky and immediately blot soft cumulus cloud tops with a crumpled tissue.',
+        'Dry-lifting: on a bone-dry Ultramarine wash, stroke cleanly with a damp stiff flat brush and press immediately with a dry paper towel to pull out a crisp shaft of light or thin white wire.'
+      ],
+      mastery: 'You can rescue small mistakes or pull soft sunlit rays cleanly without scuffing the cotton fibers or leaving a muddy scar.'
+    },
+    {
+      id: 'v7', c: 'value', tier: 4, x: 1690, y: 975, max: 2, req: ['v4', 'v5'],
+      name: 'Negative Painting',
+      quote: 'Carve the luminous subject by painting the darkness behind it.',
+      desc: 'Define lighter foreground objects — birch trunks, bright leaves, branches, sunlit awnings, stone arches, or wrought-iron railings — by painting the darker background shapes *around* them across successive layers.',
+      ranks: [
+        'Single Layer — reveal bright foreground shapes (branches, stems, pillars) by glazing the dark space behind them.',
+        'Layered Depth — stack 3 progressively darker negative-painted layers to build lush, luminous foliage or layered alleys.'
+      ],
+      transfer: 'You already know negative-space drawing! Negative painting takes that exact eye and turns it into watercolor’s cleanest technique for glowing light-against-dark drama.',
+      drills: [
+        'The Classic Birch/Leaf Study: lay a warm glowing yellow-orange-rose first wash. Dry. Paint a cooler midtone behind 5 overlapping leaf shapes. Dry. Paint a deep dark behind the deepest gaps.',
+        'Paint a sunlit pale streetlamp or balcony railing purely by carving out the dark shadow wall behind it.'
+      ],
+      mastery: 'You can effortlessly flip between positive painting (dark on light) and negative painting (carving light out of dark).'
+    },
+    {
+      id: 'v8', c: 'value', tier: 5, x: 1560, y: 870, max: 1, req: ['v2', 'v5', 'v7'], capstone: true,
+      name: 'Chiaroscuro in Wash',
+      quote: 'One bold shadow binds an entire sunlit street into gold.',
+      desc: 'Harness dramatic, high-contrast lighting — late-afternoon raking sun or contre-jour (looking into the light) — by merging disconnected objects into one sweeping, unified shadow shape that makes the remaining sunlit paper blaze.',
+      ranks: ['Paint a dramatic sunlit or backlit scene where at least 60% of the canvas reads as a unified, glowing shadow mass or blaze of light.'],
+      transfer: 'Where your charcoal chiaroscuro reaches its peak in watercolor — crisp dark silhouettes, warm reflected bounce light, and blinding untouched paper.',
+      drills: [
+        'Paint a dramatic backlit alley or sunlit archway where the entire foreground is submerged in one connected cool shadow, and only a distant slice of street blazes warm white.',
+        'Push your darkest focal accents to true 9/10 Cream consistency right next to your brightest 1/10 bare paper.'
+      ],
+      mastery: 'Your viewers squint at the sunlight in your painting — purely because of bold, connected, well-calibrated shadow shapes.'
+    },
+
+    /* ================= IV. THE BRUSHHAND (8) ================= */
+    {
+      id: 'b1', c: 'brush', tier: 1, x: 2180, y: 1335, max: 1, req: [],
+      name: 'Brush Grip & Anatomy',
+      quote: 'Hold the handle like a wand for freedom, like a pen only for the final whisper.',
+      desc: 'Learn the parts of a watercolor brush (needle tip, water-holding belly, heel, ferrule) and the four core workhorses: large Mop/Wash, #8–12 Pointed Round, Flat, and thin Rigger/Liner. Practice shifting your grip from the far end for loose energy to near the ferrule for crisp detail.',
+      ranks: ['Execute a full sheet of warm-up marks using tip, belly, and side of a single #10 pointed round brush at three grip distances.'],
+      transfer: 'Just like holding an overhand charcoal stick vs. a tight writing grip — breaking the habit of choking up on the ferrule is the fastest way to keep your washes lively and un-stiff.',
+      drills: [
+        'Paint a page of parallel arcs, circles, and loose roof lines holding the brush strictly by the very back third of the handle.',
+        'Test the size rule: use a brush *one size larger* than feels comfortable for an entire study — a good #10 round holds a huge wash in its belly *and* draws a hairline with its tip.'
+      ],
+      mastery: 'You instinctively match your grip distance and brush part (tip vs. belly vs. side) to the expressive goal of the mark.'
+    },
+    {
+      id: 'b2', c: 'brush', tier: 2, x: 2035, y: 1225, max: 2, req: ['b1'],
+      name: 'Pressure & Stroke Vocabulary',
+      quote: 'One loaded round brush is an entire orchestra of marks.',
+      desc: 'Build muscle memory for expressive calligraphic marks: hair-thin tip lines, press-and-lift leaf strokes, thick-to-thin ribbons, rhythmic window dabs, tapering tree branches, and sweeping rigger wires.',
+      ranks: [
+        'Pressure Modulation — smoothly shift from needle-thin line to broad belly stroke and back to a point in one pass.',
+        'Calligraphic Fluency — paint crisp tapering branches, utility wires, and varied foliage marks without hesitation.'
+      ],
+      transfer: 'Your pencil hand-eye coordination translates swiftly here — the joyful new variable is *springiness*: pressing opens the belly to flood paint, lifting snaps it back to a razor point.',
+      drills: [
+        '5-minute daily warmup: fill a scrap strip with "thin–thick–thin" ribbons, tapered leaf flicks, and continuous squiggly rigger branches.',
+        'Practice dragging a loaded rigger brush along the paper with just the tip to pull effortless overhead tram wires and distant masts.'
+      ],
+      mastery: 'You can produce hairlines, broad organic strokes, and crisp geometric dabs cleanly with a single confident pointed round.'
+    },
+    {
+      id: 'b3', c: 'brush', tier: 2, x: 2330, y: 1225, max: 2, req: ['b1', 'w2'],
+      name: 'Water Load & Tap-Off',
+      quote: 'The rag in your off-hand is as vital as the brush in your right.',
+      desc: 'Sense the exact amount of liquid hidden inside the brush belly — dripping/flooded, charged, damp, or thirsty — and build the automatic reflex of gently tapping the heel/belly against a cotton towel or rim before touching the paper.',
+      ranks: [
+        'The Three Loads — reliably load flooded (for washes), controlled (for shapes), and blotted-damp (for drybrush/lifting).',
+        'Automatic Tap-Off — eliminate surprise "belly floods" by checking moisture on your rag before every delicate stroke.'
+      ],
+      transfer: 'A brand-new physical sense that has no charcoal counterpart. Most accidental blooms happen because a brush looks fine at the tip while hiding a drop of water in the ferrule.',
+      drills: [
+        'Load a #10 round fully, then make 4 marks side by side: untouched, 1 light tap on the rag, 2-second press on the rag, and squeezed nearly dry.',
+        'Practice "rinse → swipe rim → tap rag → pick up thick pigment" so it becomes one effortless 2-second reflex.'
+      ],
+      mastery: 'You never surprise yourself with an accidental puddle dumping onto a damp painting; moisture control feels automatic.'
+    },
+    {
+      id: 'b4', c: 'brush', tier: 3, x: 2005, y: 1085, max: 3, req: ['b2', 'w7'],
+      name: 'Edge Variety',
+      quote: 'Sharp edges shout; soft edges whisper; lost edges invite the eye to dream.',
+      desc: 'Master the four essential watercolor edges: Hard (wet-on-dry), Soft (wet-in-wet), Feathered/Damp-Softened (laying a wet stroke, then sweeping a clean damp brush along *one* edge to melt it away), and Lost (two adjacent shapes of equal value merging seamlessly).',
+      ranks: [
+        'Softening/Feathering — melt one edge of a crisp stroke seamlessly into white paper with a clean damp brush.',
+        'Lost & Found — merge a shadow edge into the background while keeping the sunlit edge razor crisp.',
+        'Focal Hierarchy — concentrate your sharpest, highest-contrast edges strictly at the focal point, softening edges everywhere else.'
+      ],
+      transfer: 'You already know lost-and-found edges from charcoal! In watercolor, *feathering* (stroke with paint, rinse, tap damp, kiss the outer edge) is the secret magic trick for soft rounded forms and fading shadows.',
+      drills: [
+        'Paint a sphere or cylinder using ONLY wet-on-dry plus edge feathering — crisp cast shadow on the left, softly melted core shadow on the right.',
+        'Take a simple tree trunk: crisp wet-on-dry edge on the sunlit side, soft wet-in-wet or feathered edge vanishing into the shadow side.'
+      ],
+      mastery: 'Every shape in your painting shows intentional edge contrast — crisp where you want the viewer to look, soft or lost everywhere else.'
+    },
+    {
+      id: 'b5', c: 'brush', tier: 3, x: 2255, y: 1095, max: 2, req: ['b2', 'b3'],
+      name: 'Drybrush & Broken Edge',
+      quote: 'Kiss only the mountaintops of the paper; let the valleys shine white.',
+      desc: 'Hold a blotted-damp brush loaded with thick Milk/Cream pigment nearly parallel (10–15°) to dry cold-press paper and skim briskly across the peaks of the tooth — leaving instant, electric sparkles of white paper.',
+      ranks: [
+        'Controlled Skip — produce crisp, sparkling broken texture across cold-press paper on the first sweep.',
+        'Expressive Application — use drybrush selectively for sunlit water shimmer, rough stone, distant roofs, and foliage edges.'
+      ],
+      transfer: 'Identical to skimming the flat side of a charcoal stick across rough paper — your hand already loves this! Keep the brush angle low and the stroke brisk.',
+      drills: [
+        'Paint three drybrush textures: sparkling sunlight across dark water, rough weathered plaster on a building edge, and airy broken grass blades.',
+        'Experiment with speed and angle: faster + flatter = crisp wide skips; slower + steeper = solid stroke.'
+      ],
+      mastery: 'You can summon sparkling, organic broken highlights on demand without scrubbing or flattening the texture.'
+    },
+    {
+      id: 'b6', c: 'brush', tier: 4, x: 2385, y: 970, max: 1, req: ['b5'],
+      name: 'Spatter, Scrape & Texture',
+      quote: 'A pinch of wildness wakes up a polite painting.',
+      desc: 'Add lively, organic surface character using controlled spatter (gently tapping a loaded brush over a finger), card-scraping (dragging an old plastic card through a damp wash for crisp sunlit rocks, branches, or cliff faces), and subtle salt/water drops — always used with tasteful restraint.',
+      ranks: ['Execute clean controlled spatter and crisp card-scraped highlights in a dedicated texture study.'],
+      transfer: 'Charcoal has erasing, lifting, and razor-scraping; watercolor’s scraping and spattering inject spontaneous life into gravel paths, foliage, and rocky cliffs in seconds.',
+      drills: [
+        'Paint a dark damp rocky mass; at the satin stage, drag the corner of a cut credit card upward to carve crisp light/dark pale twigs and cliff crevices.',
+        'Shield your sky with a scrap of paper and gently tap warm/cool spatter across a foreground gravel path or foliage edge.'
+      ],
+      mastery: 'You use texture tricks sparingly to enhance natural subjects — never as gimmicks that overpower solid value and design.'
+    },
+    {
+      id: 'b7', c: 'brush', tier: 4, x: 2140, y: 965, max: 2, req: ['b4', 'b5'],
+      name: 'Economy of Brushstroke',
+      quote: 'Three confident strokes say "tree" better than three hundred timid ones.',
+      desc: 'Train your eye and hand to communicate maximum information with minimum marks — suggesting a row of distant windows, a fluttering coat, a parked car, or a tiled roof in 2–4 decisive, calligraphic strokes and immediately walking away.',
+      ranks: [
+        'Stroke-Limit Studies — complete recognizable small subjects in 15–20 total strokes.',
+        'Suggestion over Description — leave intentional gaps so the viewer’s brain completes the detail.'
+      ],
+      transfer: 'If you come from detailed pencil rendering, this is exhilarating liberation: trust your viewer’s imagination. A single tilted dark dash beneath a pale blob reads instantly as a parked car in sunlight.',
+      drills: [
+        'The 15-Stroke Challenge: paint a boat, a pine tree, a café chair, and a small house — each strictly in 15 strokes or fewer.',
+        'Paint a row of 10 sunlit windows by hinting at only 4–5 crisp dark rectangles of slightly varied spacing, letting the rest dissolve into the wash.'
+      ],
+      mastery: 'Your paintings look effortless, fresh, and alive — people marvel at how much detail they *feel* is there when up close it is just confident marks.'
+    },
+    {
+      id: 'b8', c: 'brush', tier: 5, x: 2080, y: 845, max: 1, req: ['b4', 'b7'], capstone: true,
+      name: 'Alla Prima Confidence',
+      quote: 'No second guessing, no fiddling — pure, direct, living paint.',
+      desc: 'Paint a crisp, expressive small study directly in a single sitting ("at first attempt"), uniting bold pre-mixed values, varied hard/soft edges, sparkling drybrush, and fearless brushwork with zero noodling or rework.',
+      ranks: ['Complete three 20-minute direct alla prima studies (e.g., still life, doorway, tree) with clean, lively, untouched washes.'],
+      transfer: 'Like a fearless direct-to-ink or charcoal gesture drawing — you stop editing, commit to each stroke, and let tiny happy imperfections give the work soul.',
+      drills: [
+        'Set a strict 20-minute timer on a postcard-sized sheet. Use only two brushes (#10 round and #4 round).',
+        'No touching any stroke twice. When the timer rings, sign it and step back six feet to admire the freshness.'
+      ],
+      mastery: 'You paint with calm, decisive energy; your brushwork looks joyful and unlabored rather than tight or cautious.'
+    },
+
+    /* ================= V. THE HORIZON (9) ================= */
+    {
+      id: 'l1', c: 'landscape', tier: 1, x: 1005, y: 660, max: 2, req: ['v3', 'c4'],
+      name: 'Atmospheric Perspective',
+      quote: 'Miles of sunlit air soften every dark and cool every warm.',
+      desc: 'Create breathtaking depth across three planes (Background, Midground, Foreground) by systematically dialing four levers: distant planes are cooler (bluer), softer-edged, less detailed, and compressed into a narrow, pale value range; near planes are warmer, sharper, and bolder in contrast.',
+      ranks: [
+        'The Four Levers — clearly separate distant, middle, and foreground hills in a simple layered study.',
+        'Misty Depth — dissolve the far horizon using soft wet-in-wet edges while keeping foreground shadows crisp and rich.'
+      ],
+      transfer: 'You already know lighter lines recede in pencil. Adding *temperature* (warm ochre/sienna in front, cool cerulean/violet behind) and *soft wet edges* turns flat paper into miles of open air.',
+      drills: [
+        'Paint the classic 5-Ridge Mountain study: pale cool Cerulean-violet in the far distance, gradually warming and sharpening to rich Burnt Sienna + Ultramarine in the foreground.',
+        'Apply the same 3-plane shift to a long receding city street: pale misty cool towers in the distance, crisp warm darks in the foreground.'
+      ],
+      mastery: 'Your landscapes and long streetscapes immediately pull the viewer’s eye deep into the distance.'
+    },
+    {
+      id: 'l2', c: 'landscape', tier: 1, x: 705, y: 660, max: 2, req: ['w5', 'w7'],
+      name: 'Simple Skies & Clouds',
+      quote: 'The sky sets the mood and bathes everything beneath it in its light.',
+      desc: 'Paint luminous clear skies (smooth graded/variegated wash, warmer/paler toward the horizon) and convincing puffy cumulus clouds — either by *painting around* crisp sunlit cloud tops and softening their undersides, or by lifting gently with tissue, then dropping warm-cool shadow bellies underneath.',
+      ranks: [
+        'Clear & Graded Skies — seamless blue-to-warm-horizon skies with zero streaks.',
+        'Cumulus Clouds — fluffy, three-dimensional clouds with crisp sunlit tops and soft cool-grey shadowed bases that shrink toward the horizon.'
+      ],
+      transfer: 'Remember perspective applies to clouds too! Clouds overhead are huge and spaced wide; near the horizon they flatten into thin horizontal ribbons.',
+      drills: [
+        'Paint 4 postcard skies in a row: 1) Clear graded Cerulean, 2) Golden-hour variegated, 3) Negative-painted cumulus (paint blue around white tops), 4) Soft wet-in-wet overcast.',
+        'Remember: a cloud’s underside is warmer/greyer (mix a whisper of Burnt Sienna or Rose into your sky blue) and slightly softer than its crisp sunlit top.'
+      ],
+      mastery: 'You can knock out a fresh, airy, believable sky in 3–5 minutes and leave it completely alone to dry.'
+    },
+    {
+      id: 'l3', c: 'landscape', tier: 2, x: 1145, y: 535, max: 3, req: ['l1', 'b5', 'v7'],
+      name: 'Foliage & Tree Masses',
+      quote: 'Leave holes for the birds to fly through — paint volumes, never leaves.',
+      desc: 'Abandon tube "lollipop green" and individual leaf-drawing. Treat a tree canopy as a soft-edged 3D cloud of sunlit warm yellow-green, midtone olive, and cool shadowed blue-green — pierced by generous "sky holes" where you tuck a few dark, irregular trunk and branch glimpses.',
+      ranks: [
+        'Natural Greens — mix 6 distinct, believable greens (olive, pine, sunlit sage, deep shadow) from your yellows, blues, and earth tones.',
+        'Canopy Volume — mingle warm sunlit crown wet-in-wet into cool shadowed underside while preserving airy sky holes.',
+        'Species & Character — distinguish spreading oaks, slender cypresses, feathery pines, and winter branches with expressive brushwork.'
+      ],
+      transfer: 'Same secret as charcoal trees: squint to see the light/shadow spheres of the canopy first. Let drybrush and broken edges around the outer rim suggest thousands of leaves.',
+      drills: [
+        'Mix a "No-Tube-Green" card using Ultramarine + Yellow Ochre, Ultramarine + Burnt Sienna + Lemon, and Phthalo + Raw Sienna.',
+        'Paint a single sunlit oak tree in one continuous wet-in-wet canopy (warm top, cool dark bottom, generous sky holes), then weave a dark tapering trunk and 3–4 disconnected branch tips through the gaps.'
+      ],
+      mastery: 'Your trees look lush, airy, rooted, and believable — with natural greens and zero "green-cotton-ball-on-a-stick" feel.'
+    },
+    {
+      id: 'l4', c: 'landscape', tier: 2, x: 920, y: 530, max: 2, req: ['l1', 'w8'],
+      name: 'Earth, Paths & Ground Planes',
+      quote: 'Everything stands upon the earth; anchor it with shadow and warmth.',
+      desc: 'Paint receding meadows, dirt roads, hills, and sunlit fields using continuous, variegated washes that shift warmer and richer as they approach the bottom edge of the page. Anchor trees, fences, and buildings firmly with crisp horizontal cast shadows.',
+      ranks: [
+        'Receding Ground — paint a flat field or slope that visibly tilts back in perspective via value, warmth, and brushstroke angle.',
+        'Paths & Anchors — weave a curving path or road with crisp ruts, broken edges, and connecting cast shadows.'
+      ],
+      transfer: 'Use horizontal strokes for flat ground planes — they immediately signal flatness and recession, just like horizontal hatching in a landscape sketch.',
+      drills: [
+        'Paint a sunlit country lane curving from narrow at the horizon to wide at the bottom, mingling Yellow Ochre, Raw Sienna, and cool violet-grey ruts in the shadow.',
+        'Add crisp horizontal cast shadows sweeping across the lane from unseen trees off the side of the page — watch the path instantly leap into 3D.'
+      ],
+      mastery: 'Your foregrounds feel solid, grounded, and spacious, smoothly leading the viewer’s eye into the painting.'
+    },
+    {
+      id: 'l5', c: 'landscape', tier: 3, x: 580, y: 535, max: 2, req: ['l2', 'w7'],
+      name: 'Still Water & Reflections',
+      quote: 'Water is a soft mirror: lights turn slightly darker, darks slightly lighter.',
+      desc: 'Render calm lakes, canals, and wet city puddles using smooth vertical wet-in-wet reflections directly beneath each object — pulled down gently with a slightly muted value range — then cut through with a few crisp horizontal drybrush ripples or sky glints once dry.',
+      ranks: [
+        'Calm Reflections — drop clean vertical wet-in-wet mirror shapes beneath trees, boats, or canal buildings.',
+        'Wet-Street Puddles — capture glowing vertical reflections of streetlamps, storefronts, and pedestrians after rain.'
+      ],
+      transfer: 'Notice the wonderful payoff for urban sketching: rain-slicked cobblestones use the *exact same* vertical wet-in-wet reflection trick as a quiet Venice canal!',
+      drills: [
+        'Paint a simple row of dark silhouettes (trees or boats) reflected in calm water: wet the water, pull vertical strokes straight down, tilt slightly, dry, then slice 3–4 crisp pale/dark horizontal ripple lines.',
+        'Paint a tiny rain-puddle study reflecting a warm glowing yellow café awning and a dark lamppost.'
+      ],
+      mastery: 'Your still water looks flat, wet, and reflective — never like a vertical wall standing upright.'
+    },
+    {
+      id: 'l6', c: 'landscape', tier: 3, x: 1015, y: 395, max: 2, req: ['l4', 'c6', 'b5'],
+      name: 'Stone, Cliffs & Mountains',
+      quote: 'Strike the sharp sunlit plane, then let granulation carve the shadow.',
+      desc: 'Capture the crisp angularity and weight of boulders, rocky coastlines, mountain peaks, and ancient stone masonry by combining bold sunlit-vs-shadowed planes, granulating mineral washes, crisp wet-on-dry edges, and drybrush/card-scraping.',
+      ranks: [
+        'Angular Planes — carve convincing faceted boulders and stone walls using crisp 3-value planes (top, side, shadow).',
+        'Mountain Majesty — paint a snow-dusted or sunlit mountain ridge with dramatic cast shadows and soft misty bases.'
+      ],
+      transfer: 'This bridges directly to architectural stone and rocky backdrops for your ink-and-wash landscapes. Treat every boulder like a tilted geometric block first, then let granulation add the rugged grain.',
+      drills: [
+        'Paint 3 angular boulders on a sunlit slope using Ultramarine + Raw Umber + Yellow Ochre; keep top planes crisp bare paper/pale ochre, shadow planes cool granulating blue-brown.',
+        'Paint a distant mountain ridge: razor-sharp sunlit peak edges against the sky, softening wet-in-wet into mist at the base.'
+      ],
+      mastery: 'Your rocks and cliffs feel monumental, angular, and naturally textured without laboriously drawing every crack.'
+    },
+    {
+      id: 'l7', c: 'landscape', tier: 4, x: 775, y: 405, max: 2, req: ['l2', 'c5'],
+      name: 'Dramatic Skies & Weather',
+      quote: 'Catch the storm while the paper still gleams.',
+      desc: 'Paint moody, high-drama skies — rolling thunderheads, slanting rain shafts, glowing sunset breaks, and rising valley mist — by working boldly and fast during the glossy-to-satin window with rich, pre-mixed warm/cool darks.',
+      ranks: [
+        'Moody Storm Clouds — charge heavy, billowing cool-and-warm dark bellies into a pre-wet sky before it loses its sheen.',
+        'Rain, Glow & Mist — suggest slanting rain curtains, fiery sunset rims, or a glowing silver lining behind dark silhouettes.'
+      ],
+      transfer: 'Speed and preparation are everything here: have your big dark puddle (Ultramarine + Burnt Sienna + a hint of Rose) mixed to Milk/Cream consistency *before* you even wet the sky.',
+      drills: [
+        'Paint a stormy sky over a simple low dark horizon (keep the sky 2/3 of the page!). Drop bold thick shadow bellies into the satin sheen and leave one electrifying sliver of glowing warm paper near the horizon.',
+        'Tilt your wet board at 45° and softly drag a thirsty brush diagonally downward to create a delicate distant rain shaft.'
+      ],
+      mastery: 'You can evoke unmistakable weather, atmosphere, and emotion in the first 5 minutes of a painting.'
+    },
+    {
+      id: 'l8', c: 'landscape', tier: 4, x: 530, y: 395, max: 1, req: ['l5', 'b5'],
+      name: 'Living Water & Coastlines',
+      quote: 'Reserve the foam, glaze the translucent emerald, and let the sand shine wet.',
+      desc: 'Paint moving water — tumbling streams, coastal surf, curling waves, and reflective wet-sand beaches — by preserving crisp lacy white foam, charging translucent turquoise/cerulean into the sunlit crest, and skimming brisk drybrush sparkles across the surface.',
+      ranks: ['Paint a lively coastal surf or rocky stream study balancing lacy reserved foam, shadowed wave troughs, and wet reflections.'],
+      transfer: 'The secret to believable white foam: it is *not* all pure white! Give the underside of every foam ribbon a whisper-thin cool shadow so it sits on top of the water.',
+      drills: [
+        'Paint a small crashing wave: preserve the jagged white crest, charge luminous Cerulean + a touch of Yellow Ochre into the thin glowing throat of the wave, and anchor the base with deep Ultramarine + Burnt Sienna.',
+        'Paint a wet-sand shoreline by blending warm ochre beach smoothly into a pale cool sky reflection right at the surf’s edge.'
+      ],
+      mastery: 'Your moving water feels dynamic, wet, and translucent rather than frozen or painted with opaque white stripes.'
+    },
+    {
+      id: 'l9', c: 'landscape', tier: 5, x: 870, y: 255, max: 1, req: ['l3', 'l6', 'l7'], capstone: true,
+      name: 'Plein Air & Mood',
+      quote: 'Stand in the open wind, lock the light, and paint the feeling before it moves.',
+      desc: 'Bring the entire Horizon constellation outdoors (or to a strict timed study): choose a compelling slice of nature, do a 3-minute value thumbnail to freeze the fleeting light, and finish a cohesive, atmospheric landscape in 45–60 minutes.',
+      ranks: ['Complete a cohesive outdoor (or strictly 60-minute timed) quarter-sheet landscape capturing a clear mood and light direction.'],
+      transfer: 'Working outdoors forces every good habit at once: simplify ruthlessly, paint big shapes first, chase the *mood* instead of every leaf, and stop while the painting sings.',
+      drills: [
+        'Pack a minimal kit (small palette, 2 brushes, clip-on water cup, rag, pencil, taped 100% cotton block or pad) and head to a nearby park, overlook, or backyard.',
+        'Lock your shadow angles in the first 10 minutes — the sun moves 15° every hour, so paint the first shadow you saw, not the one 40 minutes later!'
+      ],
+      mastery: 'You can walk into an overwhelming real-world scene, distill it into a glowing, expressive watercolor, and finish within the hour.'
+    },
+
+    /* ================= VI. THE CARTOGRAPHER (9) ================= */
+    {
+      id: 'u1', c: 'urban', tier: 1, x: 1730, y: 675, max: 1, req: ['w1'],
+      name: 'Waterproof Ink & Tools',
+      quote: 'Choose a line that stands steadfast when the flood arrives.',
+      desc: 'Assemble and test your ink-and-wash kit: pigment fineliners (0.1, 0.3, 0.5), fountain pens (EF/F nibs, or expressive bent *fude* nibs), and truly waterproof inks (Platinum Carbon Black, De Atramentis Document Brown or Urban Grey). Always run a drying & smudge test on your actual paper.',
+      ranks: ['Test your chosen pen/ink combinations on cold-press cotton to verify zero bleeding and exact drying times before washing.'],
+      transfer: 'Great news: a fountain pen or fineliner feels instantly familiar to a pencil artist! Try *dark brown* or *urban grey* waterproof ink too — it often harmonizes even more softly with warm watercolor than stark jet black.',
+      drills: [
+        'Create an Ink Smudge Chart: draw 4 parallel lines with each pen/ink; sweep a wet watercolor wash over them at 10 sec, 30 sec, 1 min, and 3 min to know each ink’s true dry time.',
+        'Test how different nibs glide on cold-press tooth vs. smoother hot-press or cotton sketchbook paper (e.g., Etchr, Hahnemühle, Stillman & Birn Beta).'
+      ],
+      mastery: 'You have a reliable, tested pen-and-ink kit whose dry time and line character you trust completely under heavy washes.'
+    },
+    {
+      id: 'u2', c: 'urban', tier: 1, x: 1550, y: 615, max: 2, req: ['u1'],
+      name: 'Loose Architectural Line',
+      quote: 'A slightly wobbly, confident line has ten times the soul of a ruler.',
+      desc: 'Trade stiff, anxious architectural drafting for lively, expressive, broken contour lines. Skip the ruler and resist erasing. Draw direct-to-ink (or over just 3–4 whisper-light pencil anchor dots), keeping tiny organic gaps where sunlight hits the edges.',
+      ranks: [
+        'Ditching the Ruler — draw charming, slightly imperfect rooftops, windows, and facades with confident, un-traced strokes.',
+        'Direct-to-Ink Freedom — draw a full storefront or cottage directly in waterproof ink, embracing tiny quirks as character.'
+      ],
+      transfer: 'Because you already draw well in pencil, your biggest trap in ink-and-wash is *drawing too tightly or completely* before painting. Leave the ink lively, slightly broken, and unfinished so the watercolor has a job to do!',
+      drills: [
+        'Warm up with two 2-minute *continuous-line* or *semi-blind* ink sketches of a mug, lamp, or building — never lift the pen, never look down for more than a second.',
+        'Draw an entire quaint storefront or café facade directly in ink in 8 minutes; if a line lands 3mm off, leave it and draw the right one boldly beside it.'
+      ],
+      mastery: 'Your ink drawings feel alive, energetic, and charmingly handmade — free of stiff, cautious "architectural blueprint" tension.'
+    },
+    {
+      id: 'u3', c: 'urban', tier: 2, x: 1470, y: 490, max: 2, req: ['u2'],
+      name: 'Line Weight & Suggestion',
+      quote: 'Whisper the sunlit distance; underscore the weight of shadow.',
+      desc: 'Bring instant 3D punch to your ink before a drop of paint touches the page: use thicker, bolder lines in foreground overlaps, deep shadow crevices, and beneath eaves; use whisper-thin, broken lines in sunlit faces and distant skylines. Hint at brick, roof tiles, and window mullions with tiny clusters — never draw every single one.',
+      ranks: [
+        'Shadow & Overlap Weight — selectively thicken undersides of eaves, windowsills, and foreground edges.',
+        'Selective Texture — suggest a whole brick wall or terracotta roof with just 3–4 tiny scattered ink clusters.'
+      ],
+      transfer: 'Your pencil line-weight instinct shines here! A *fude* (bent) fountain pen nib gives you effortless thin-to-thick variation just by tilting the barrel, or simply pair a 0.1 and 0.5 fineliner.',
+      drills: [
+        'Draw a stone-and-brick townhouse: use 0.1mm for the sunlit distant side and 0.5mm (or bold fude strokes) for the undersides of balconies, roof eaves, and foreground doorways.',
+        'Practice "the 15% rule": draw only 15% of the bricks on a wall and 15% of the tiles on a roof — notice how the brain fills in the other 85% effortlessly.'
+      ],
+      mastery: 'Your linework carries unmistakable depth, sunlight, and tactile material texture with minimal, uncluttered ink.'
+    },
+    {
+      id: 'u4', c: 'urban', tier: 2, x: 1765, y: 535, max: 2, req: ['u2', 'v3'],
+      name: 'Fast Perspective & Simplification',
+      quote: 'Find the eye-level line first; turn a hundred buildings into five clear boxes.',
+      desc: 'Tame intimidating, chaotic city streets and layered landscapes in 60 seconds: establish your horizon/eye-level line across the page, place 1 or 2 loose vanishing points, and distill the scene into 3–5 big overlapping boxes with a clear focal point and selective cropping.',
+      ranks: [
+        'Eye-Level & Big Boxes — accurately slant rooflines and window rows toward 1- and 2-point vanishing points by eye.',
+        'Ruthless Editing — crop aggressively, move an awkward lamppost, and simplify 20 parked cars into 2 strong shapes.'
+      ],
+      transfer: 'You are the director of the scene, not a photocopier! Your drawing skills make the geometry easy — the real urban-sketcher skill is deciding what to *leave out* so the composition breathes.',
+      drills: [
+        'On 3 street-scene photos (1-point alley, 2-point corner café, 1-point hill), draw ONLY the eye-level line and the 5 biggest overlapping wireframe boxes in 90 seconds each.',
+        'Sketch a busy intersection as a *vignette*: crisp and full around the focal café corner, gradually dissolving into loose unpainted paper toward the outer edges.'
+      ],
+      mastery: 'You can capture the believable bones of any street corner or architectural vista in under 5 minutes without agonizing over geometry.'
+    },
+    {
+      id: 'u5', c: 'urban', tier: 3, x: 1515, y: 365, max: 3, req: ['u3', 'w8', 'v4'],
+      name: 'Escaping the Coloring Book',
+      quote: 'Ink defines the melody; watercolor sings the harmony — let them dance apart.',
+      desc: 'Overcome the #1 trap of ink-and-wash: carefully filling every inked box with its own separate flat color like a children’s coloring book. Instead, let vibrant variegated washes *drift across* ink lines, unite adjacent shapes, bleed playfully outside edges, and leave bold patches of bare unpainted paper.',
+      ranks: [
+        'Crossing the Lines — sweep a single unifying wash across multiple inked elements (e.g., sky touching pale roofs, wall blending into ground).',
+        'Intentional Imperfection — leave lively gaps of untouched white paper *inside* inked shapes and loose splashes *outside* them.',
+        'The 70/30 Balance — let ink carry the crisp structure at the focal point while loose, painterly watercolor carries the atmosphere and mood.'
+      ],
+      transfer: 'For a skilled draftsman, this is the single most transformative perk on the entire tree! Give yourself permission to color "outside the lines" — your crisp ink will hold the whole image together effortlessly.',
+      drills: [
+        'Sketch the *exact same* simple building twice in ink. Paint #1 neatly inside every line. Paint #2 with a huge #12 mop using only 3 loose, mingling washes that intentionally ignore and spill past the lines — compare the energy!',
+        'Leave at least 30% of your inked sketch completely unpainted white paper, letting washes fade out into feathered edges.'
+      ],
+      mastery: 'Your ink-and-wash pieces sparkle with spontaneous, effortless harmony — ink and watercolor feel like independent partners, never a tinted drawing.'
+    },
+    {
+      id: 'u6', c: 'urban', tier: 3, x: 1975, y: 480, max: 2, req: ['u4', 'v5', 'c6'],
+      name: 'Urban Shadows & Facades',
+      quote: 'A sunlit city is sculpted by its bold, connecting shadows.',
+      desc: 'Bring streets and architecture to life with glowing, unified shadow shapes: glaze one continuous cool-warm shadow across alleys, under eaves, down facades, and straight across the pavement. Give weathered plaster and stone rich granulating character, and punch in crisp dark recessed windows with tiny preserved sky reflections.',
+      ranks: [
+        'Connecting Cast Shadows — sweep a single uninterrupted shadow shape across walls, sidewalks, and steps to unify the street.',
+        'Glowing Windows & Materials — paint dark, recessed, varied windows (never flat identical black boxes) and expressive granulating stucco, brick, or stone.'
+      ],
+      transfer: 'Remember: skip heavy ink cross-hatching inside big shadows! Let the transparent watercolor wash carry the smooth shadow mass instead — it looks infinitely cleaner and more luminous.',
+      drills: [
+        'Paint a sunlit Mediterranean alley or narrow European street where one dramatic diagonal shadow sweeps from the left building wall straight across the cobblestones.',
+        'Practice a "Window Sampler": 6 ink windows painted with varied values — dark deep recess at the top, a cool pale reflected sky glint at the bottom, or a warm hint of interior ochre.'
+      ],
+      mastery: 'Your inked buildings feel bathed in real, blazing sunlight, with grounded shadows and lively, luminous facades.'
+    },
+    {
+      id: 'u7', c: 'urban', tier: 4, x: 1905, y: 350, max: 2, req: ['u4', 'b2'],
+      name: 'Scale Figures & Street Life',
+      quote: 'One ten-second pedestrian turns an empty monument into a living story.',
+      desc: 'Populate your urban scenes with effortless, believable scale figures, café diners, bicycles, umbrellas, and parked cars. Use the golden eye-level rule: on flat ground, *every standing person’s head sits right on the eye-level line* regardless of how near or far they are! Drop a tiny bead of wash for the torso and let it bleed seamlessly into the legs and cast shadow.',
+      ranks: [
+        'The 10-Second Pedestrian — draw and wash lively, convincing figures anchored by crisp shadows, with heads aligned on the horizon line.',
+        'Street Props & Vehicles — simplify cars (windshield + roof + dark shadow underneath!), bikes, café chairs, and signs into brisk, lively marks.'
+      ],
+      transfer: 'Keep people *carrots, not mannequins*: broad shoulders tapering down to a crisp V of striding legs, a tiny dot for a head, and a bold horizontal cast shadow tying their feet to the pavement.',
+      drills: [
+        'Draw a single horizontal eye-level line across a sheet and populate it with 12 pedestrians — huge in the foreground, tiny in the distance — keeping all their heads right on the line.',
+        'Paint a lively "bead-of-wash" trio: dot three warm/cool bright coats (red, ochre, teal), then touch a dark neutral brush to the bottom of each damp coat so the legs bleed smoothly down into one shared cast shadow.'
+      ],
+      mastery: 'You can drop natural, well-scaled, expressive people and street life into any sketch in seconds without freezing up.'
+    },
+    {
+      id: 'u8', c: 'urban', tier: 4, x: 1670, y: 315, max: 2, req: ['u5', 'b7'],
+      name: 'Wash-First & Hybrid Inking',
+      quote: 'Paint the dream first; carve the crisp truth after it dries.',
+      desc: 'Flip the classic order on its head: lay down your luminous, loose, connected watercolor shapes *first* (pure mood, light, and big shadow — zero ink!). Once bone dry, return with your waterproof pen to selectively "find" edges, anchor focal details, carve window crispness, and flick overhead wires and accents.',
+      ranks: [
+        'Pure Wash-First — paint an entire simple scene in loose watercolor, then add crisp selective ink lines only at the very end.',
+        'Hybrid Rhythm — combine minimal guiding ink (skyline & main boxes) → bold watercolor washes → crisp final ink accents & highlights.'
+      ],
+      transfer: 'Wash-first (championed by urban sketching legends like Ian Fennelly and Sketching Scottie) is the ultimate cure for tight "coloring-book" habits — and you don’t even need waterproof ink for the final pass!',
+      drills: [
+        'Paint a loose 3-stage café corner or hillside village purely in watercolor (no ink!). Let it dry completely, then spend 3 minutes adding crisp, playful ink accents *only* around the focal point.',
+        'Try the Hybrid method: 20% ink setup → 100% of your watercolor → 20% crisp finishing ink callouts (signage, wires, people, dark crevices).'
+      ],
+      mastery: 'You move fluidly between ink-first, wash-first, and hybrid workflows depending on the subject and mood.'
+    },
+    {
+      id: 'u9', c: 'urban', tier: 5, x: 1775, y: 198, max: 1, req: ['u6', 'u7', 'u8', 'l1'], capstone: true,
+      name: 'The Urban Sketcher',
+      quote: 'A whole living city, folded between the covers of your sketchbook.',
+      desc: 'Your grand culmination: create a complete, expressive, atmospheric ink-and-wash urban scene or architectural landscape — on location or from a rich reference — uniting confident varied line, effortless perspective, luminous connected washes, receding atmospheric depth, bold sunlight and shadow, and vibrant human scale on a single sketchbook spread.',
+      ranks: ['Complete a full, finished ink-and-wash urban or landscape spread combining expressive line, unified light/shadow, depth, and life.'],
+      transfer: 'From pencil and charcoal draftsman to full-fledged ink-and-wash storyteller. Your sketchbook is now a portable window into the world — add a tiny handwritten date, place, and note in the margin!',
+      drills: [
+        'Choose an inspiring street corner, harbor, historic square, or architectural landscape that excites you.',
+        'Sketch a 3-minute 3-value thumbnail in the margin, plan your whites, then bring together your favorite ink-first or hybrid workflow, stopping cleanly while the spread still sparkles.'
+      ],
+      mastery: 'You hold a vibrant, cohesive, confident ink-and-wash spread that feels unmistakably *yours* — luminous, loose, grounded, and alive.'
+    }
+  ];
+
+  const SKILL_VIDEOS = {
+    /* Era I */
+    w1: [
+      { id: '826yX1_RM5M', title: 'Cotton vs cellulose watercolour paper | What’s the difference?', channel: 'Anastasiia Lebedieva', note: 'Clear side-by-side look at why 100% cotton holds water longer and blends far more smoothly than wood pulp.' },
+      { id: '5sktC7D7Ows', title: 'How to Choose Watercolor Paper: Cold Press, Hot Press or Rough?', channel: 'Crystal Beshara', note: 'Walks through surface tooth, weight, and which texture fits your painting and ink-and-wash style.' }
+    ],
+    c1: [
+      { id: 'itdlDqVMOM0', title: 'How to Read Labels on Watercolour Tubes', channel: 'Teoh Yi Chie', note: 'Concise breakdown of pigment index codes, transparency, staining, granulation, and lightfastness.' },
+      { id: '3bwV-tGz2fY', title: 'Learn about watercolour pigments — how to read labels & speed-date your paints', channel: 'Liz Chaderton Studio', note: 'Practical hands-on swatching approach for learning each tube’s personality before painting.' }
+    ],
+    v1: [
+      { id: 'Ns2RZH546FU', title: 'The Best Way to Paint in Watercolors (Light to Dark)', channel: 'Anthony - Watercolor Affair', note: 'Step-by-step introduction to reserving bare paper whites and building values strictly upward.' },
+      { id: 'AQPanSBWf8E', title: 'Painting LIGHT to DARK in Watercolor — Mykonos Demo', channel: 'Tim Wilmot', note: 'Loose architectural sunlit demo showing the light-to-dark mindset applied to whitewashed buildings.' }
+    ],
+    b1: [
+      { id: 'KyK0BMx6QXU', title: 'Watercolor Basics: 4 Ways to Hold Your Brush for Professional Results', channel: 'Joe Cartwright', note: 'Shows how shifting your grip back on the handle unlocks looser, more expressive strokes.' },
+      { id: 'zclGDGgCLHI', title: 'The Beginner’s Guide to Watercolor Brushes', channel: 'Jenna Rainey', note: 'Covers core shapes (round, mop, flat, liner), belly capacity, and what you actually need to start.' }
+    ],
+    /* Era II */
+    w2: [
+      { id: 'Tj08Ja5upU0', title: 'How Tea to Butter Works: The Secret to Watercolor Paint Consistency', channel: 'Brienne M Brown', note: 'Clear palette-to-paper breakdown of all five pigment viscosities from an acclaimed plein air watercolorist.' },
+      { id: '2W0hnJeDavA', title: 'Watercolor Paint Consistency is So Important | Tea to Butter Analogy', channel: 'Kris DeBruine Studio', note: 'Practical demonstration showing how the same pigment shifts value and behavior across each ratio.' }
+    ],
+    w3: [
+      { id: 'efSp9VWnft8', title: 'How to Paint a Flat Wash // Basic Watercolour Techniques', channel: 'Louise De Masi', note: 'Step-by-step guide to charging the brush, keeping the bead alive, and avoiding streaks.' },
+      { id: 'ioSgkjqOv3I', title: 'Foundational Skill in Watercolor - The Flat Wash', channel: 'Kris DeBruine Studio', note: 'Quick 60-second visual refresher on laying a smooth, streak-free flat wash.', isShort: true }
+    ],
+    c2: [
+      { id: '8BlD6ijheyk', title: 'How to Create a Split Primary Palette - Watercolor Basics | Color Mixing, Part 3', channel: 'StudioNeesha', note: 'Beginner-friendly setup of warm and cool primaries to unlock clean, predictable mixes.' },
+      { id: 'R0JkjnerdOw', title: 'Split-Primary Palettes Miss this Paint Mixing Insight', channel: 'Color Nerd', note: 'Deep dive into pigment bias and why certain warm/cool pairings stay vivid while others mute.' }
+    ],
+    c3: [
+      { id: 'Y61AaQEPJ8M', title: 'The Only Grey You’ll Ever Need: Burnt Sienna + Blue Mixing Guide', channel: 'Snehacoloursoft', note: 'Explores the full range of warm and cool luminous greys from Burnt Sienna and blues.' },
+      { id: '0efhbRGgubs', title: 'Painting with Two Colors - Burnt Sienna & Ultramarine Blue', channel: 'Everetts Watercolors', note: 'Full painting demo using only the classic Ultramarine + Burnt Sienna neutral duo.' }
+    ],
+    v2: [
+      { id: 'GCVi7l7UvJ0', title: 'Why Watercolour Dries Lighter | What They Don’t Tell Beginners', channel: 'Art By FSL', note: 'Explains the wet-to-dry value shift and how to mix boldly enough so dried washes keep their punch.' }
+    ],
+    b2: [
+      { id: 'rvyvdJQWMAA', title: '3 Brush Stroke Exercises to Practice Brush Control', channel: 'Susan Chiang', note: 'Focused daily drills for thin tip lines, thin-thick-thin pressure modulation, and controlled lifts.' },
+      { id: 'WNtuYTlSWiE', title: 'Basic Watercolor Brush Strokes!', channel: 'In the Studio with Michele Webber', note: 'Foundational stroke vocabulary covering round brush pressure, tapering, and mark variety.' }
+    ],
+    u1: [
+      { id: 'JUy2_CuSMCI', title: 'WaterPROOF and Permanent Inks for Fountain Pen Sketching', channel: 'TobySketchLoose', note: 'Side-by-side waterproof wash tests from a dedicated loose ink-and-wash urban sketcher.' },
+      { id: 'idKdb-VbbH4', title: 'The Best Inks For Sketching In Fountain Pen & Watercolour', channel: 'Róisín Curé', note: 'Urban sketching veteran’s favorite waterproof inks, dry times, and everyday pen pairings.' }
+    ],
+    /* Era III */
+    w4: [
+      { id: 'PKVO4xC8M3k', title: 'Watercolor Wetness & Timing: Read the Shine and Know When to Stop', channel: 'Dylan Scott Pierce', note: 'Shows how to read surface sheen at an angle so you know whether to charge paint or leave it alone.' },
+      { id: '7DaqoABU4Z4', title: 'Understanding The 4 Stages of Watercolor Paper Wetness', channel: 'Painting with Ashy', note: 'Side-by-side test comparing how identical strokes behave on glossy, satin, damp, and dry paper.' }
+    ],
+    w5: [
+      { id: 'AYXbKUfpXWQ', title: 'How to paint a graded wash in watercolour // Beginner techniques', channel: 'Louise De Masi', note: 'Clean, steady demonstration of diluting the bead down a tilted board for seamless gradients.' },
+      { id: 'wm3YOXLccHk', title: 'How to Paint a Gradated Wash in Watercolor', channel: 'Liron Yanconsky', note: 'Focuses on bead fluidity and fixing the common horizontal banding mistake.' }
+    ],
+    w6: [
+      { id: 'fGXar_keqvo', title: 'Beginner Watercolour Techniques Part 2 - Layering, Wet On Dry & Blending', channel: 'Emma Jane Lefebvre', note: 'Walks through crisp wet-on-dry edges and stacking transparent layers without disturbing the base.' },
+      { id: 'HYf7RyFOh7I', title: 'Wet on Dry Watercolour for Beginners | Tiny Techniques Lesson 2', channel: 'Art By FSL', note: 'Focused beginner exercise on sharp edges, dry-time patience, and clean single-pass overlaps.' }
+    ],
+    c4: [
+      { id: 'CjwxGtG1JN0', title: 'How to Paint Warm Light in Watercolor - Step by step', channel: 'Matthew White', note: 'Demonstrates glowing warm illumination paired with cooler, receding shadows using simple glazes.' },
+      { id: '_wRA-XvgFKo', title: 'Warm Light, Cool Shadow… Or Vice Versa?', channel: 'Color Nerd', note: 'Sharp visual breakdown of when warm/cool polarity flips and how simultaneous contrast works.' }
+    ],
+    c5: [
+      { id: 'QPsz8RTaP94', title: '6 Ways to Mix Blacks and Darks in Watercolor', channel: 'The Mind of Watercolor', note: 'Compares rich, transparent dark mixes from complementary pigments — zero flat chalky tube black.' },
+      { id: 'lFoXiPAl5hI', title: 'How to Mix Black in Watercolor (Without Using Black Paint)', channel: 'Lorraine Rimmelin', note: 'Practical guide to getting deep, velvety darks in one thick pass without turning to mud.' }
+    ],
+    v3: [
+      { id: '4WwTBkS8rhk', title: 'How to Simplify A Scene in Watercolor - Do a Value Study', channel: 'Kris DeBruine Studio', note: 'Shows how to boil a complex reference down to 3 crisp monochrome values before touching color.' },
+      { id: 'DPUSfpD3KeY', title: 'Easy Watercolor for Beginners: Three Shapes, Three Values', channel: 'Paul George', note: 'Approachable demo locking in strong composition and contrast using just light, mid, and dark.' }
+    ],
+    b3: [
+      { id: 'plyWSP0fHfY', title: 'Watercolor Beginners: THIS Is How You Control the Water', channel: 'Maria Raczynska', note: 'Teaches how to sense liquid load inside the brush belly and prevent surprise puddle floods.' },
+      { id: '5MlUgJo6DMk', title: 'How to load your watercolor brush and practice water control', channel: 'Tammy Kaye', note: 'Hands-on rag tap-off drills for moving smoothly from flooded to damp to thirsty.' }
+    ],
+    u2: [
+      { id: '5shCglbTXdA', title: 'Loose Ink and Watercolor Sketching for Beginners - Real-time tutorial', channel: 'TobySketchLoose', note: 'Real-time architectural sketch demonstrating confident, slightly wobbly, ruler-free pen lines.' },
+      { id: 'itELIYpyru0', title: 'Easy Urban Sketching Tutorial - Step by Step Watercolour & Ink', channel: 'TobySketchLoose', note: 'Beginner-friendly walkthrough on breaking buildings into loose, lively ink shapes before washing.' }
+    ]
+  };
+
+  const ERAS = [
+    { num: 'Era I',    title: 'First Contact',   note: '4 keystones · 8 curated videos' },
+    { num: 'Era II',   title: 'The Mechanics',   note: 'First fork · 13 curated videos' },
+    { num: 'Era III',  title: 'Control & Clock', note: 'Timing & ink · 16 curated videos' },
+    { num: 'Era IV',   title: 'Edges & Space',   note: 'Major forks: Wet-in-Wet & Drybrush' },
+    { num: 'Era V',    title: 'Synthesis',       note: 'First electives & capstones' },
+    { num: 'Era VI',   title: 'Composition',     note: 'Urban & Landscape diverge' },
+    { num: 'Era VII',  title: 'Expression',      note: 'Signature styles & alt peaks' },
+    { num: 'Era VIII', title: 'Mastery',         note: 'Grand discipline capstones' }
+  ];
+
+  const TRACK_LANES = [
+    { id: 'keystone',  title: 'Core Keystone Backbone', color: '#a67518', desc: 'Required for both Urban Ink & Landscape. Your safest high-leverage fundamentals.' },
+    { id: 'urban',     title: 'Urban Ink & Wash Track', color: '#8a3024', desc: 'Dedicated branch toward The Urban Sketcher (your primary artistic goal).' },
+    { id: 'landscape', title: 'Landscape Track',        color: '#245761', desc: 'Dedicated branch toward Plein Air & Mood — skies, foliage, and terrain.' },
+    { id: 'elective',  title: 'Electives & Alt Peaks',  color: '#4a5943', desc: 'Optional deepening & side skills. Nothing downstream on the main tracks is blocked.' }
+  ];
+
+  const ROLE_LABELS = {
+    keystone: 'Keystone',
+    urban: 'Urban',
+    landscape: 'Landscape',
+    elective: 'Elective'
+  };
+
+  /* =========================================================================
+     GRAPH METRICS (DEPTH / ERA, ROLE, TRANSITIVE IMPACT)
+     ========================================================================= */
+  const constMap = new Map(CONSTELLATIONS.map(c => [c.id, c]));
+  const skillMap = new Map(SKILLS.map(s => [s.id, s]));
+  const childrenMap = new Map(SKILLS.map(s => [s.id, []]));
+  SKILLS.forEach(s => s.req.forEach(r => childrenMap.get(r).push(s.id)));
+
+  const depthMap = new Map();
+  function getDepth(id) {
+    if (depthMap.has(id)) return depthMap.get(id);
+    const s = skillMap.get(id);
+    const d = s.req.length ? 1 + Math.max(...s.req.map(getDepth)) : 0;
+    depthMap.set(id, d);
+    return d;
+  }
+  SKILLS.forEach(s => getDepth(s.id));
+
+  function getAncestors(id) {
+    const v = new Set();
+    const st = [...skillMap.get(id).req];
+    while (st.length) {
+      const cur = st.pop();
+      if (!v.has(cur)) {
+        v.add(cur);
+        skillMap.get(cur).req.forEach(r => st.push(r));
+      }
+    }
+    return v;
+  }
+
+  function getAllDescendants(id) {
+    const v = new Set();
+    const st = [...childrenMap.get(id)];
+    while (st.length) {
+      const cur = st.pop();
+      if (!v.has(cur)) {
+        v.add(cur);
+        childrenMap.get(cur).forEach(r => st.push(r));
+      }
+    }
+    return v;
+  }
+
+  const urbanAnc = new Set(['u9', ...getAncestors('u9')]);
+  const landAnc  = new Set(['l9', ...getAncestors('l9')]);
+  const metaMap = new Map();
+  SKILLS.forEach(s => {
+    const inU = urbanAnc.has(s.id);
+    const inL = landAnc.has(s.id);
+    const role = (inU && inL) ? 'keystone' : inU ? 'urban' : inL ? 'landscape' : 'elective';
+    const gates = getAllDescendants(s.id).size;
+    const direct = childrenMap.get(s.id).length;
+    metaMap.set(s.id, {
+      era: depthMap.get(s.id),
+      role,
+      gates,
+      direct,
+      isFork: direct >= 3
+    });
+  });
+
+  const TOTAL_RANKS = SKILLS.reduce((a, s) => a + s.max, 0);
+  const TOTAL_SKILLS = SKILLS.length;
+
+  /* =========================================================================
+     SHARED STATE (localStorage synced with index.html)
+     ========================================================================= */
+  let state = loadState();
+  let layoutMode = 'track'; // 'track' | 'disc'
+  let activeFilter = 'all';
+  let searchQuery = '';
+  let linesMode = 'all'; // 'all' | 'focus' | 'off'
+  let selectedId = null;
+  let hoveredId = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ranks: {}, drills: {}, notes: {} };
+      const p = JSON.parse(raw);
+      return { ranks: p.ranks || {}, drills: p.drills || {}, notes: p.notes || {} };
+    } catch { return { ranks: {}, drills: {}, notes: {} }; }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY) {
+      state = loadState();
+      refreshAll();
+    }
+  });
+
+  function getRank(id) {
+    const s = skillMap.get(id);
+    return Math.max(0, Math.min(s.max, Number(state.ranks[id] || 0)));
+  }
+  function isUnlocked(id) {
+    return skillMap.get(id).req.every(r => getRank(r) >= 1);
+  }
+  function getStatus(id) {
+    const s = skillMap.get(id);
+    const r = getRank(id);
+    if (r >= s.max) return 'mastered';
+    if (r > 0) return 'progress';
+    return isUnlocked(id) ? 'ready' : 'locked';
+  }
+
+  /* =========================================================================
+     LAYOUT & RENDERING
+     ========================================================================= */
+  function readDims() {
+    const cs = getComputedStyle(document.body);
+    return {
+      railW: parseFloat(cs.getPropertyValue('--rail-w')),
+      colW: parseFloat(cs.getPropertyValue('--col-w')),
+      colGap: parseFloat(cs.getPropertyValue('--col-gap')),
+      cardH: parseFloat(cs.getPropertyValue('--card-h')),
+      rowGap: parseFloat(cs.getPropertyValue('--row-gap')),
+      lanePad: parseFloat(cs.getPropertyValue('--lane-pad')),
+      eraH: parseFloat(cs.getPropertyValue('--era-h'))
+    };
+  }
+
+  const posMap = new Map(); // id -> { x, y, w, h, era }
+  const cardEls = new Map();
+  let edgeRefs = [];
+
+  function getLanes() {
+    if (layoutMode === 'track') return TRACK_LANES;
+    return CONSTELLATIONS.map(c => ({
+      id: c.id,
+      title: `${c.roman}. ${c.short}`,
+      color: c.color,
+      desc: c.domain
+    }));
+  }
+
+  function skillLaneId(s) {
+    return layoutMode === 'track' ? metaMap.get(s.id).role : s.c;
+  }
+
+  function buildBoard() {
+    const D = readDims();
+    const lanes = getLanes();
+    const startX = D.railW + 24;
+    const pitch = D.colW + D.colGap;
+    const totalW = startX + ERAS.length * D.colW + (ERAS.length - 1) * D.colGap + 56;
+
+    // Group skills by (lane, era) and sort by highest impact first so keystones sit cleanly at top
+    const cellMap = new Map();
+    lanes.forEach(l => {
+      for (let e = 0; e < ERAS.length; e++) cellMap.set(`${l.id}:${e}`, []);
+    });
+    SKILLS.forEach(s => {
+      const m = metaMap.get(s.id);
+      cellMap.get(`${skillLaneId(s)}:${m.era}`).push(s);
+    });
+    cellMap.forEach(arr => arr.sort((a, b) => metaMap.get(b.id).gates - metaMap.get(a.id).gates));
+
+    // Compute lane vertical geometry
+    let curY = 0;
+    const laneGeoms = lanes.map(l => {
+      let maxRows = 1;
+      for (let e = 0; e < ERAS.length; e++) {
+        maxRows = Math.max(maxRows, cellMap.get(`${l.id}:${e}`).length);
+      }
+      const h = D.lanePad * 2 + maxRows * D.cardH + (maxRows - 1) * D.rowGap;
+      const g = { ...l, y: curY, h, maxRows };
+      curY += h;
+      return g;
+    });
+    const bodyH = curY;
+
+    const wrap = document.getElementById('board-wrap');
+    wrap.style.width = `${totalW}px`;
+    wrap.style.height = `${bodyH + D.eraH}px`;
+
+    document.getElementById('corner-top').textContent = layoutMode === 'track' ? 'Lanes · By Track' : 'Lanes · By Discipline';
+
+    // Era header & vertical bands
+    const headCols = document.getElementById('era-cols-head');
+    const bands = document.getElementById('era-bands');
+    headCols.innerHTML = '';
+    bands.innerHTML = '';
+    ERAS.forEach((era, i) => {
+      const x = startX + i * pitch;
+      const bandX = i === 0 ? D.railW : x - D.colGap / 2;
+      const bandW = i === 0 ? (D.colW + 24 + D.colGap / 2) : (i === ERAS.length - 1 ? D.colW + D.colGap / 2 + 56 : pitch);
+
+      const b = document.createElement('div');
+      b.className = 'era-band';
+      b.style.left = `${bandX}px`;
+      b.style.width = `${bandW}px`;
+      bands.appendChild(b);
+
+      const h = document.createElement('div');
+      h.className = 'era-head';
+      h.style.left = `${bandX - D.railW}px`;
+      h.style.width = `${bandW}px`;
+      h.innerHTML = `
+        <div class="era-head-top">
+          <span class="era-num">${era.num} · ${era.title}</span>
+          <span class="era-cnt" id="era-cnt-${i}">0/0</span>
+        </div>
+        <div class="era-note">${era.note}</div>
+      `;
+      headCols.appendChild(h);
+    });
+
+    // Lane rows & sticky left labels
+    const lanesArea = document.getElementById('lanes-area');
+    lanesArea.innerHTML = '';
+    laneGeoms.forEach(lg => {
+      const row = document.createElement('div');
+      row.className = 'lane-row';
+      row.style.top = `${lg.y}px`;
+      row.style.height = `${lg.h}px`;
+      row.innerHTML = `
+        <div class="lane-label" style="border-left-color:${lg.color}">
+          <div class="lane-title">${lg.title}</div>
+          <div class="lane-desc">${lg.desc}</div>
+          <div class="lane-prog" id="lane-prog-${lg.id}">0 / 0 skills</div>
+        </div>
+      `;
+      lanesArea.appendChild(row);
+    });
+
+    // Position cards (centered vertically inside each lane if fewer rows than maxRows? Top-aligned looks crispest like Civ VI)
+    posMap.clear();
+    cardEls.clear();
+    const cardsLayer = document.getElementById('cards-layer');
+    cardsLayer.innerHTML = '';
+
+    laneGeoms.forEach(lg => {
+      for (let e = 0; e < ERAS.length; e++) {
+        const arr = cellMap.get(`${lg.id}:${e}`);
+        arr.forEach((s, ri) => {
+          const x = startX + e * pitch;
+          const y = lg.y + D.lanePad + ri * (D.cardH + D.rowGap);
+          posMap.set(s.id, { x, y, w: D.colW, h: D.cardH, era: e });
+
+          const c = constMap.get(s.c);
+          const m = metaMap.get(s.id);
+          const btn = document.createElement('button');
+          btn.className = 'card';
+          btn.style.left = `${x}px`;
+          btn.style.top = `${y}px`;
+          btn.style.setProperty('--disc-color', c.color);
+          btn.dataset.id = s.id;
+
+          const impactText = m.gates > 0
+            ? `Gates ${m.gates}`
+            : (s.id === 'u9' || s.id === 'l9' ? 'Grand Capstone' : 'Optional peak');
+
+          btn.innerHTML = `
+            <div class="card-top">
+              <div class="card-tags">
+                <span class="disc-tag">${c.roman}. ${c.short}</span>
+                <span class="role-tag ${m.role}">${ROLE_LABELS[m.role]}</span>
+              </div>
+              <div class="card-pips" id="pips-${s.id}"></div>
+            </div>
+            <div class="card-name">${s.name}</div>
+            <div class="card-bot">
+              <span class="card-impact">
+                <span>${impactText}</span>
+                ${m.isFork ? `<span class="fork-badge" title="Directly unlocks ${m.direct} skills">⑂ ${m.direct}</span>` : ''}
+                ${(SKILL_VIDEOS[s.id] && SKILL_VIDEOS[s.id].length) ? `<span class="vid-badge" title="${SKILL_VIDEOS[s.id].length} curated YouTube demo${SKILL_VIDEOS[s.id].length > 1 ? 's' : ''}">▶ ${SKILL_VIDEOS[s.id].length}</span>` : ''}
+              </span>
+              <span class="card-state" id="st-${s.id}"></span>
+            </div>
+            <div class="card-prog-bar"><div class="card-prog-fill" id="pf-${s.id}"></div></div>
+          `;
+
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            selectSkill(s.id);
+          });
+          btn.addEventListener('pointerenter', () => { hoveredId = s.id; updateHighlights(); });
+          btn.addEventListener('pointerleave', () => { hoveredId = null; updateHighlights(); });
+
+          cardsLayer.appendChild(btn);
+          cardEls.set(s.id, btn);
+        });
+      }
+    });
+
+    // Build SVG connector lines
+    const svg = document.getElementById('edges-svg');
+    svg.setAttribute('width', totalW);
+    svg.setAttribute('height', bodyH);
+    svg.innerHTML = `
+      <defs>
+        <marker id="arr-def" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0,1 L7,4 L0,7 Z" fill="rgba(68,50,30,0.48)"/>
+        </marker>
+        <marker id="arr-gold" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L7,4 L0,7 Z" fill="#a67518"/>
+        </marker>
+        <marker id="arr-red" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L7,4 L0,7 Z" fill="#9c2e20"/>
+        </marker>
+        <marker id="arr-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,1 L7,4 L0,7 Z" fill="#1f5c68"/>
+        </marker>
+      </defs>
+      <g id="edges-base"></g>
+      <g id="edges-hl"></g>
+    `;
+    const gBase = document.getElementById('edges-base');
+    edgeRefs = [];
+
+    // Collect edges grouped by source column for gentle elbow stagger
+    let edgeIdx = 0;
+    SKILLS.forEach(s => {
+      const toP = posMap.get(s.id);
+      const reqCount = s.req.length;
+      s.req.forEach((rid, ri) => {
+        const frP = posMap.get(rid);
+        const kids = childrenMap.get(rid);
+        const outIdx = kids.indexOf(s.id);
+        const outSpread = (outIdx - (kids.length - 1) / 2) * 8;
+        const inSpread = (ri - (reqCount - 1) / 2) * 8;
+
+        const x1 = frP.x + frP.w;
+        const y1 = frP.y + frP.h / 2 + outSpread;
+        const x2 = toP.x - 1;
+        const y2 = toP.y + toP.h / 2 + inSpread;
+        const span = toP.era - frP.era;
+
+        let d;
+        if (span === 1) {
+          // Crisp Civ-VI rounded orthogonal elbow with slight stagger
+          const stagger = ((edgeIdx++ % 5) - 2) * 8;
+          const mx = (x1 + x2) / 2 + stagger;
+          const dy = y2 - y1;
+          const r = Math.min(12, Math.abs(dy) / 2);
+          if (Math.abs(dy) < 2) {
+            d = `M${x1},${y1} L${x2},${y2}`;
+          } else {
+            const sy = dy > 0 ? 1 : -1;
+            d = `M${x1},${y1} L${mx - r},${y1} Q${mx},${y1} ${mx},${y1 + sy * r} L${mx},${y2 - sy * r} Q${mx},${y2} ${mx + r},${y2} L${x2},${y2}`;
+          }
+        } else {
+          // Graceful sweeping cubic Bezier for multi-era jumps
+          const dx = x2 - x1;
+          const c1x = x1 + Math.min(140, dx * 0.28);
+          const c2x = x2 - Math.min(140, dx * 0.28);
+          d = `M${x1},${y1} C${c1x},${y1} ${c2x},${y2} ${x2},${y2}`;
+        }
+
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', d);
+        p.setAttribute('class', `edge${span > 1 ? ' skip' : ''}`);
+        gBase.appendChild(p);
+        edgeRefs.push({ from: rid, to: s.id, span, el: p });
+      });
+    });
+
+    refreshAll();
+  }
+
+  function refreshAll() {
+    // Cards
+    SKILLS.forEach(s => {
+      const btn = cardEls.get(s.id);
+      if (!btn) return;
+      const r = getRank(s.id);
+      const st = getStatus(s.id);
+      btn.classList.remove('locked', 'ready', 'progress', 'mastered', 'selected');
+      btn.classList.add(st);
+      if (selectedId === s.id) btn.classList.add('selected');
+
+      const pips = document.getElementById(`pips-${s.id}`);
+      pips.innerHTML = Array.from({ length: s.max }, (_, i) =>
+        `<span class="pip${i < r ? ' filled' : ''}"></span>`
+      ).join('') + (st === 'mastered' ? `<span class="check-mark">✓</span>` : '');
+
+      const stEl = document.getElementById(`st-${s.id}`);
+      if (st === 'mastered') stEl.textContent = 'Mastered';
+      else if (st === 'progress') stEl.textContent = `Rank ${r}/${s.max}`;
+      else if (st === 'ready') stEl.textContent = 'Ready';
+      else {
+        const miss = s.req.filter(rid => getRank(rid) < 1).length;
+        stEl.textContent = `Need ${miss}`;
+      }
+
+      const pf = document.getElementById(`pf-${s.id}`);
+      pf.style.width = `${(r / s.max) * 100}%`;
+    });
+
+    // Era counters
+    ERAS.forEach((_, i) => {
+      const list = SKILLS.filter(s => metaMap.get(s.id).era === i);
+      const done = list.filter(s => getRank(s.id) >= 1).length;
+      const el = document.getElementById(`era-cnt-${i}`);
+      if (el) el.textContent = `${done}/${list.length}`;
+    });
+
+    // Lane counters
+    getLanes().forEach(l => {
+      const list = SKILLS.filter(s => skillLaneId(s) === l.id);
+      const done = list.filter(s => getRank(s.id) >= 1).length;
+      const ranks = list.reduce((a, s) => a + getRank(s.id), 0);
+      const maxR = list.reduce((a, s) => a + s.max, 0);
+      const el = document.getElementById(`lane-prog-${l.id}`);
+      if (el) el.textContent = `${done}/${list.length} skills · ${ranks}/${maxR} ranks`;
+    });
+
+    // HUD
+    const totalR = SKILLS.reduce((a, s) => a + getRank(s.id), 0);
+    const totalS = SKILLS.filter(s => getRank(s.id) >= 1).length;
+    let title = PAINTER_TITLES[0][1];
+    for (const [req, nm] of PAINTER_TITLES) if (totalR >= req) title = nm;
+    const lv = 1 + Math.floor(totalR / 2);
+    document.getElementById('hud-rank-title').textContent = `Lv. ${lv} · ${title}`;
+    document.getElementById('hud-rank-nums').textContent = `${totalR} / ${TOTAL_RANKS} · ${totalS} / ${TOTAL_SKILLS}`;
+    document.getElementById('hud-xp-fill').style.width = `${(totalR / TOTAL_RANKS) * 100}%`;
+
+    const readyCnt = SKILLS.filter(s => getStatus(s.id) === 'ready').length;
+    document.getElementById('pill-ready').innerHTML = `<span class="pill-dot" style="background:#cf9c32"></span>Ready (${readyCnt})`;
+
+    updateHighlights();
+    if (selectedId) renderDrawer(skillMap.get(selectedId));
+  }
+
+  function matchesFilter(s) {
+    const m = metaMap.get(s.id);
+    if (activeFilter === 'ready' && getStatus(s.id) !== 'ready') return false;
+    if (activeFilter === 'fork' && !m.isFork) return false;
+    if (['keystone', 'urban', 'landscape', 'elective'].includes(activeFilter) && m.role !== activeFilter) return false;
+    if (searchQuery) {
+      const q = searchQuery;
+      const c = constMap.get(s.c);
+      if (!(s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))) return false;
+    }
+    return true;
+  }
+
+  function updateHighlights() {
+    const focusId = hoveredId || selectedId;
+    const anc = focusId ? getAncestors(focusId) : null;
+    const desc = focusId ? new Set(childrenMap.get(focusId)) : null;
+    const hasFilter = activeFilter !== 'all' || !!searchQuery;
+
+    SKILLS.forEach(s => {
+      const btn = cardEls.get(s.id);
+      if (!btn) return;
+      btn.classList.remove('dimmed', 'hl-anc-met', 'hl-anc-miss', 'hl-desc');
+
+      if (focusId) {
+        if (s.id === focusId) return;
+        if (anc.has(s.id)) {
+          btn.classList.add(getRank(s.id) >= 1 ? 'hl-anc-met' : 'hl-anc-miss');
+        } else if (desc.has(s.id)) {
+          btn.classList.add('hl-desc');
+        } else {
+          btn.classList.add('dimmed');
+        }
+      } else if (hasFilter && !matchesFilter(s)) {
+        btn.classList.add('dimmed');
+      }
+    });
+
+    const gBase = document.getElementById('edges-base');
+    const gHl = document.getElementById('edges-hl');
+    if (!gBase || !gHl) return;
+
+    edgeRefs.forEach(e => {
+      const p = e.el;
+      p.classList.remove('met', 'both-active', 'hl-anc-met', 'hl-anc-miss', 'hl-desc', 'dimmed');
+      p.removeAttribute('marker-end');
+
+      const fromR = getRank(e.from);
+      const toR = getRank(e.to);
+
+      if (focusId) {
+        const isAnc = (e.to === focusId || anc.has(e.to)) && anc.has(e.from);
+        const isDesc = e.from === focusId && desc.has(e.to);
+        if (isAnc) {
+          const met = fromR >= 1;
+          p.classList.add(met ? 'hl-anc-met' : 'hl-anc-miss');
+          p.setAttribute('marker-end', met ? 'url(#arr-gold)' : 'url(#arr-red)');
+          p.style.opacity = '';
+          gHl.appendChild(p);
+          return;
+        }
+        if (isDesc) {
+          p.classList.add('hl-desc');
+          p.setAttribute('marker-end', 'url(#arr-teal)');
+          p.style.opacity = '';
+          gHl.appendChild(p);
+          return;
+        }
+        gBase.appendChild(p);
+        p.style.opacity = linesMode === 'off' ? '0' : '0.06';
+        return;
+      }
+
+      gBase.appendChild(p);
+      if (linesMode === 'off' || linesMode === 'focus') {
+        p.style.opacity = '0';
+        return;
+      }
+
+      if (fromR >= 1 && toR >= 1) p.classList.add('both-active');
+      else if (fromR >= 1) p.classList.add('met');
+
+      if (hasFilter) {
+        const mf = matchesFilter(skillMap.get(e.from)) && matchesFilter(skillMap.get(e.to));
+        p.style.opacity = mf ? '0.85' : '0.07';
+        if (mf) p.setAttribute('marker-end', 'url(#arr-def)');
+      } else {
+        p.style.opacity = e.span > 1 ? '0.52' : '0.82';
+        if (e.span === 1) p.setAttribute('marker-end', fromR >= 1 ? 'url(#arr-gold)' : 'url(#arr-def)');
+      }
+    });
+  }
+
+  /* =========================================================================
+     INSPECTOR DRAWER
+     ========================================================================= */
+  const drawer = document.getElementById('drawer');
+  const boardScroll = document.getElementById('board-scroll');
+
+  function selectSkill(id, scrollInto = false) {
+    const s = skillMap.get(id);
+    if (!s) return;
+    selectedId = id;
+    drawer.classList.add('open');
+    boardScroll.classList.add('drawer-open');
+    renderDrawer(s);
+    refreshAll();
+    if (scrollInto) {
+      const p = posMap.get(id);
+      if (p) {
+        const D = readDims();
+        boardScroll.scrollTo({
+          left: Math.max(0, p.x - D.railW - 140),
+          top: Math.max(0, p.y - 120),
+          behavior: 'smooth'
+        });
+      }
+    }
+  }
+
+  function closeDrawer() {
+    selectedId = null;
+    drawer.classList.remove('open');
+    boardScroll.classList.remove('drawer-open');
+    refreshAll();
+  }
+
+  function renderDrawer(s) {
+    const c = constMap.get(s.c);
+    const m = metaMap.get(s.id);
+    const r = getRank(s.id);
+    const unlocked = isUnlocked(s.id);
+    const missing = s.req.filter(rid => getRank(rid) < 1);
+    const kids = childrenMap.get(s.id);
+
+    document.getElementById('d-eyebrow').innerHTML = `
+      <span>${ERAS[m.era].num} · ${c.roman}. ${c.short}</span>
+      <span class="role-tag ${m.role}">${ROLE_LABELS[m.role]}</span>
+    `;
+    document.getElementById('d-title').textContent = s.name;
+    document.getElementById('d-quote').textContent = `“${s.quote}”`;
+
+    let actionLabel = 'Awaken Skill';
+    if (r >= s.max) actionLabel = 'Skill Mastered';
+    else if (r > 0) actionLabel = `Advance to Rank ${ROMANS[r + 1]}`;
+    else if (!unlocked) actionLabel = 'Locked';
+
+    const body = document.getElementById('d-body');
+    body.innerHTML = `
+      <div class="d-meta-strip">
+        <div class="d-stat"><div class="d-stat-val">${ERAS[m.era].num}</div><div class="d-stat-lbl">Depth Stage</div></div>
+        <div class="d-stat"><div class="d-stat-val">${m.gates}</div><div class="d-stat-lbl">Total Gated</div></div>
+        <div class="d-stat"><div class="d-stat-val">${m.direct}${m.isFork ? ' ⑂' : ''}</div><div class="d-stat-lbl">Direct Unlocks</div></div>
+      </div>
+
+      <p class="d-desc">${s.desc}</p>
+
+      <div class="rank-card">
+        <div class="rank-card-top">
+          <span>Mastery Rank · ${r} / ${s.max}</span>
+          <span>${TIER_NAMES[s.tier]}</span>
+        </div>
+        ${s.ranks.map((txt, i) => `
+          <div class="rank-tier ${i < r ? 'earned' : (i === r && unlocked ? 'next' : '')}">
+            <span class="rank-roman">${ROMANS[i + 1]}</span><span>${txt}</span>
+          </div>
+        `).join('')}
+        <div class="rank-actions">
+          <button class="btn btn-primary" id="d-invest" ${(!unlocked || r >= s.max) ? 'disabled' : ''}>${actionLabel}</button>
+          ${r > 0 ? `<button class="btn" id="d-refund">− Rank</button>` : ''}
+        </div>
+        ${missing.length ? `<div class="lock-note">Requires Rank I in ${missing.map(x => skillMap.get(x).name).join(', ')}.</div>` : ''}
+      </div>
+
+      <div>
+        <div class="sec-lbl">From Pencil &amp; Charcoal</div>
+        <div class="transfer-box">${s.transfer}</div>
+      </div>
+
+      ${(SKILL_VIDEOS[s.id] && SKILL_VIDEOS[s.id].length) ? `
+      <div>
+        <div class="sec-lbl">Watch &amp; Study (${SKILL_VIDEOS[s.id].length})</div>
+        <div class="vid-list">
+          ${SKILL_VIDEOS[s.id].map(v => `
+            <div class="vid-card" data-vid="${v.id}">
+              <button class="vid-thumb-btn" type="button" data-play-vid="${v.id}" aria-label="Play ${v.title.replace(/"/g, '&quot;')}">
+                <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" />
+                <span class="vid-play"></span>
+                ${v.isShort ? `<span class="vid-short-tag">Short</span>` : ''}
+              </button>
+              <div class="vid-meta">
+                <div class="vid-title">${v.title}</div>
+                <div class="vid-row">
+                  <span>${v.channel}</span>
+                  <a class="vid-ext" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+                </div>
+                <div class="vid-note">${v.note}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>` : ''}
+
+      <div>
+        <div class="sec-lbl">Practice Drills</div>
+        ${s.drills.map((d, i) => {
+          const k = `${s.id}:${i}`;
+          const chk = !!state.drills[k];
+          return `<label class="drill-item${chk ? ' done' : ''}"><input type="checkbox" data-drill="${k}" ${chk ? 'checked' : ''} /><span>${d}</span></label>`;
+        }).join('')}
+      </div>
+
+      <div>
+        <div class="sec-lbl">Mastery Criterion</div>
+        <div class="mastery-box">${s.mastery}</div>
+      </div>
+
+      <div>
+        <div class="sec-lbl">Requires (${s.req.length})</div>
+        <div class="chips">
+          ${s.req.length
+            ? s.req.map(rid => {
+                const met = getRank(rid) >= 1;
+                return `<button class="chip ${met ? 'met' : 'missing'}" data-jump="${rid}">${met ? '✓' : '○'} ${skillMap.get(rid).name}</button>`;
+              }).join('')
+            : `<span style="font-size:13.5px; color:var(--ink-muted); font-style:italic;">None — Era I starting root.</span>`}
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-lbl">Directly Unlocks (${kids.length})</div>
+        <div class="chips">
+          ${kids.length
+            ? kids.map(cid => `<button class="chip" data-jump="${cid}">${skillMap.get(cid).name}</button>`).join('')
+            : `<span style="font-size:13.5px; color:var(--ink-muted); font-style:italic;">Terminal capstone — learn for mastery.</span>`}
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-lbl">Field Notes</div>
+        <textarea class="notes-area" id="d-notes" placeholder="Pigment mixes, dates practiced, takeaways…"></textarea>
+      </div>
+    `;
+
+    const notesEl = document.getElementById('d-notes');
+    notesEl.value = state.notes[s.id] || '';
+    notesEl.addEventListener('input', () => { state.notes[s.id] = notesEl.value; saveState(); });
+
+    document.getElementById('d-invest')?.addEventListener('click', () => {
+      if (!isUnlocked(s.id) || getRank(s.id) >= s.max) return;
+      state.ranks[s.id] = getRank(s.id) + 1;
+      saveState();
+      showToast(state.ranks[s.id] === s.max ? `Mastered: ${s.name}` : `${s.name} · Rank ${ROMANS[state.ranks[s.id]]}`);
+      refreshAll();
+    });
+
+    document.getElementById('d-refund')?.addEventListener('click', () => {
+      const cur = getRank(s.id);
+      if (cur <= 0) return;
+      if (cur === 1) {
+        const blk = childrenMap.get(s.id).filter(cid => getRank(cid) >= 1);
+        if (blk.length) { showToast(`Lower ${skillMap.get(blk[0]).name} first`); return; }
+      }
+      state.ranks[s.id] = cur - 1;
+      if (state.ranks[s.id] === 0) delete state.ranks[s.id];
+      saveState();
+      refreshAll();
+    });
+
+    body.querySelectorAll('input[data-drill]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        if (cb.checked) state.drills[cb.dataset.drill] = true;
+        else delete state.drills[cb.dataset.drill];
+        cb.closest('.drill-item').classList.toggle('done', cb.checked);
+        saveState();
+      });
+    });
+
+    body.querySelectorAll('button[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => selectSkill(btn.dataset.jump, true));
+    });
+
+    body.querySelectorAll('button[data-play-vid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const vid = btn.dataset.playVid;
+        const card = btn.closest('.vid-card');
+        const wrap = document.createElement('div');
+        wrap.className = 'vid-frame-wrap';
+        wrap.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0" title="YouTube video player" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        btn.replaceWith(wrap);
+        if (location.protocol === 'file:' && !card.querySelector('.vid-file-hint')) {
+          const hint = document.createElement('div');
+          hint.className = 'vid-file-hint';
+          hint.innerHTML = `If YouTube blocks inline playback on local <code>file://</code> pages, click <strong>YouTube ↗</strong> above (or serve the folder locally).`;
+          card.querySelector('.vid-meta').appendChild(hint);
+        }
+      });
+    });
+  }
+
+  /* =========================================================================
+     CONTROLS & INTERACTIONS
+     ========================================================================= */
+  document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+
+  document.getElementById('mode-track').addEventListener('click', () => {
+    layoutMode = 'track';
+    document.getElementById('mode-track').classList.add('active');
+    document.getElementById('mode-disc').classList.remove('active');
+    buildBoard();
+  });
+  document.getElementById('mode-disc').addEventListener('click', () => {
+    layoutMode = 'disc';
+    document.getElementById('mode-disc').classList.add('active');
+    document.getElementById('mode-track').classList.remove('active');
+    buildBoard();
+  });
+
+  document.getElementById('btn-compact').addEventListener('click', (e) => {
+    document.body.classList.toggle('compact');
+    e.currentTarget.classList.toggle('active', document.body.classList.contains('compact'));
+    buildBoard();
+  });
+
+  document.querySelectorAll('#filters .pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#filters .pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeFilter = pill.dataset.filter;
+      updateHighlights();
+    });
+  });
+
+  document.getElementById('search-box').addEventListener('input', (e) => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    updateHighlights();
+  });
+
+  document.getElementById('btn-lines').addEventListener('click', (e) => {
+    const order = ['all', 'focus', 'off'];
+    linesMode = order[(order.indexOf(linesMode) + 1) % order.length];
+    e.currentTarget.textContent = linesMode === 'all' ? 'Lines: All' : linesMode === 'focus' ? 'Lines: Hover' : 'Lines: Off';
+    updateHighlights();
+  });
+
+  // Export / Import
+  document.getElementById('btn-export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `atlas-aquarellae-save-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Progress exported');
+  });
+  const importFile = document.getElementById('import-file');
+  document.getElementById('btn-import').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', () => {
+    const f = importFile.files && importFile.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const p = JSON.parse(String(reader.result));
+        if (!p || typeof p.ranks !== 'object') throw new Error();
+        state = { ranks: p.ranks || {}, drills: p.drills || {}, notes: p.notes || {} };
+        saveState();
+        refreshAll();
+        showToast('Progress imported');
+      } catch { showToast('Invalid save file'); }
+      importFile.value = '';
+    };
+    reader.readAsText(f);
+  });
+
+  // Drag-to-scroll on empty background
+  let dragging = false, dragged = false, ds = { x: 0, y: 0, sl: 0, st: 0 };
+  boardScroll.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('.card') || e.target.closest('.era-header-row')) return;
+    dragging = true; dragged = false;
+    ds = { x: e.clientX, y: e.clientY, sl: boardScroll.scrollLeft, st: boardScroll.scrollTop };
+    boardScroll.classList.add('dragging');
+    boardScroll.setPointerCapture(e.pointerId);
+  });
+  boardScroll.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - ds.x, dy = e.clientY - ds.y;
+    if (Math.hypot(dx, dy) > 4) dragged = true;
+    boardScroll.scrollLeft = ds.sl - dx;
+    boardScroll.scrollTop = ds.st - dy;
+  });
+  boardScroll.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    boardScroll.classList.remove('dragging');
+    try { boardScroll.releasePointerCapture(e.pointerId); } catch {}
+    if (!dragged && selectedId) closeDrawer();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && selectedId) closeDrawer();
+  });
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  buildBoard();
+})();
+</script>
+</body>
+</html>
