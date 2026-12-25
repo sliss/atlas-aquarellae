@@ -961,6 +961,463 @@
     margin-top: 4px; font-size: 10px; color: var(--ink-muted); font-style: italic;
   }
 
+  /* ============ WHAT'S NEXT HUD BUTTON & BOARD BADGE ============ */
+  .btn-next-hud {
+    background: linear-gradient(180deg, #b8841f 0%, #986912 100%);
+    border-color: #6b4708;
+    color: #fffaf0;
+    box-shadow: 0 1px 4px rgba(138, 94, 16, 0.28);
+  }
+  .btn-next-hud:hover {
+    background: linear-gradient(180deg, #c79228 0%, #a67518 100%);
+    border-color: #5c3b04;
+    color: #ffffff;
+  }
+  .btn-next-hud.active {
+    background: #2b2118;
+    border-color: #2b2118;
+    color: #faf4e7;
+    box-shadow: none;
+  }
+  .next-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: rgba(255, 250, 240, 0.22);
+    color: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card.is-next {
+    border-color: #b88014;
+    box-shadow: 0 0 0 3px rgba(207, 156, 50, 0.34), 0 4px 14px rgba(138, 94, 16, 0.22);
+  }
+  .card.is-next .card-state {
+    background: #a67518;
+    color: #fffaf0 !important;
+    padding: 1.5px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+  }
+  @keyframes locatePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(207, 156, 50, 0.75), 0 4px 16px rgba(31, 23, 16, 0.2); }
+    65%  { box-shadow: 0 0 0 12px rgba(207, 156, 50, 0), 0 4px 16px rgba(31, 23, 16, 0.2); }
+    100% { box-shadow: 0 0 0 0 rgba(207, 156, 50, 0), 0 4px 16px rgba(31, 23, 16, 0.12); }
+  }
+  .card.locate-pulse {
+    animation: locatePulse 1.1s ease-out 2;
+    z-index: 19;
+  }
+
+  /* ============ FLOATING "NEXT UP" HINT BAR ============ */
+  .next-hint-bar {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    max-width: min(640px, calc(100vw - 32px));
+    background: rgba(250, 244, 232, 0.96);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid var(--gold);
+    border-left: 5px solid var(--gold);
+    border-radius: 5px;
+    box-shadow: 0 8px 26px rgba(31, 23, 16, 0.22);
+    padding: 10px 12px 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 28;
+    transition: transform 0.22s ease, opacity 0.22s ease, max-width 0.25s ease;
+  }
+  .next-hint-bar.drawer-open {
+    max-width: min(560px, calc(100vw - var(--drawer-w) - 32px));
+  }
+  .next-hint-bar.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+  }
+  .nh-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--gold-bg);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .nh-content {
+    min-width: 0;
+    flex: 1;
+  }
+  .nh-eyebrow {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nh-title {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nh-why {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.3;
+    margin-top: 1px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .nh-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .nh-dismiss {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 17px;
+    line-height: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nh-dismiss:hover { background: rgba(96, 73, 46, 0.12); color: var(--ink); }
+
+  /* ============ "WHAT'S NEXT?" ADVISOR MODAL ============ */
+  .advisor-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 23, 16, 0.44);
+    backdrop-filter: blur(2px);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .advisor-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .advisor-panel {
+    width: min(740px, 100%);
+    max-height: min(86vh, 820px);
+    background: #faf4e8;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 6px;
+    box-shadow: 0 20px 56px rgba(20, 14, 8, 0.36);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(10px) scale(0.985);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .advisor-backdrop.open .advisor-panel {
+    transform: translateY(0) scale(1);
+  }
+  .adv-head {
+    padding: 16px 20px 14px;
+    background: #efe4ce;
+    border-bottom: 1.5px solid var(--border-strong);
+    position: relative;
+  }
+  .adv-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-right: 30px;
+  }
+  .adv-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .adv-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .adv-summary {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    line-height: 1.42;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+  .adv-goal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(96, 73, 46, 0.22);
+  }
+  .adv-goal-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .adv-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .adv-sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .adv-sec-title {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .adv-sec-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  /* Featured #1 recommendation card */
+  .adv-hero {
+    background: #fffdf8;
+    border: 2px solid var(--gold);
+    border-left: 5px solid var(--gold);
+    border-radius: 5px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(166, 117, 24, 0.13);
+  }
+  .adv-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .adv-hero-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .adv-hero-name {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .adv-hero-quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .adv-why-box {
+    margin-top: 10px;
+    padding: 8px 11px;
+    background: rgba(207, 156, 50, 0.12);
+    border-left: 3px solid var(--gold);
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .adv-why-box strong {
+    font-family: var(--font-ui);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #704c0a;
+    margin-right: 5px;
+  }
+  .adv-hero-unlocks {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .adv-hero-actions {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Grid of other ready choices */
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .adv-choice {
+    appearance: none;
+    text-align: left;
+    background: #fffdf8;
+    border: 1.5px solid var(--border-strong);
+    border-left: 4px solid var(--disc-color, var(--gold));
+    border-radius: 4px;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.14s, transform 0.12s, box-shadow 0.14s;
+  }
+  .adv-choice:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(31, 23, 16, 0.12);
+  }
+  .adv-choice-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .adv-choice-name {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.22;
+  }
+  .adv-choice-why {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+  .adv-choice-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+  .adv-meta-pill {
+    background: rgba(96, 73, 46, 0.09);
+    padding: 1.5px 5px;
+    border-radius: 2px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  /* Almost-unlocked list */
+  .adv-almost-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .adv-almost-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    background: #f3ead7;
+    border: 1px dashed var(--border-strong);
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .adv-almost-left {
+    min-width: 0;
+  }
+  .adv-almost-name {
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .adv-almost-need {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  /* In-drawer next step callout */
+  .d-next-callout {
+    padding: 10px 12px;
+    background: var(--gold-bg);
+    border: 1.5px solid var(--gold);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .d-next-callout-title {
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #704c0a;
+  }
+  .d-next-callout-text {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    line-height: 1.38;
+    color: var(--ink-soft);
+  }
+
   /* Toast */
   .toast {
     position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(10px);
@@ -973,6 +1430,12 @@
   @media (max-width: 1020px) {
     .brand-sub, .rank-block { display: none; }
     .board-scroll.drawer-open { right: 0; }
+    .next-hint-bar.drawer-open { max-width: calc(100vw - 32px); }
+  }
+  @media (max-width: 660px) {
+    .adv-grid { grid-template-columns: 1fr; }
+    .next-hint-bar { flex-wrap: wrap; gap: 8px; }
+    .nh-actions { width: 100%; justify-content: flex-end; }
   }
 </style>
 </head>
@@ -988,24 +1451,24 @@
 
   <div class="rank-block">
     <div class="rank-row">
-      <span class="rank-title" id="hud-rank-title">Lv. 1 · Draftsman</span>
+      <span class="rank-title" id="hud-rank-title">Lv. 1 · New to Watercolor</span>
       <span class="rank-nums" id="hud-rank-nums">0 / 90 · 0 / 51</span>
     </div>
     <div class="xp-bar"><div class="xp-fill" id="hud-xp-fill"></div></div>
   </div>
 
   <div class="hud-right">
+    <button class="btn btn-next-hud" id="btn-advisor" title="See recommended next skills and explain your choices">
+      ✦ What’s Next
+      <span class="next-count" id="hud-next-cnt">4</span>
+    </button>
+
     <div class="seg-group" title="Group horizontal rows by foundational priority or by watercolor discipline">
       <button class="seg-btn active" id="mode-track">By Track</button>
       <button class="seg-btn" id="mode-disc">By Discipline</button>
     </div>
 
     <button class="btn" id="btn-compact" title="Toggle compact card density">Compact</button>
-
-    <a class="btn" href="index.html" title="Switch back to the Skyrim-style Star Atlas (shares saved progress)">
-      <svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9"/></svg>
-      Star Atlas
-    </a>
   </div>
 </header>
 
@@ -1055,6 +1518,44 @@
   <div class="drawer-body" id="d-body"></div>
 </aside>
 
+<div class="next-hint-bar" id="next-hint-bar" aria-live="polite">
+  <div class="nh-icon" aria-hidden="true">✦</div>
+  <div class="nh-content">
+    <div class="nh-eyebrow" id="nh-eyebrow">Next Recommended</div>
+    <div class="nh-title" id="nh-title">Loading…</div>
+    <div class="nh-why" id="nh-why"></div>
+  </div>
+  <div class="nh-actions">
+    <button class="btn btn-primary" id="nh-open" style="flex:0 0 auto; padding:6px 11px;">Start Skill</button>
+    <button class="btn" id="nh-all">All Choices</button>
+    <button class="nh-dismiss" id="nh-dismiss" title="Hide hint bar (reopen anytime via What’s Next)" aria-label="Hide hint bar">×</button>
+  </div>
+</div>
+
+<div class="advisor-backdrop" id="advisor-backdrop" role="dialog" aria-modal="true" aria-labelledby="adv-title">
+  <div class="advisor-panel">
+    <div class="adv-head">
+      <button class="drawer-close" id="adv-close" aria-label="Close">×</button>
+      <div class="adv-head-top">
+        <div>
+          <div class="adv-eyebrow">4X Practice Advisor</div>
+          <h2 class="adv-title" id="adv-title">What to Work On Next</h2>
+        </div>
+      </div>
+      <p class="adv-summary" id="adv-summary"></p>
+      <div class="adv-goal-row">
+        <span class="adv-goal-lbl">Prioritize Path</span>
+        <div class="seg-group" id="adv-goal-group" role="group" aria-label="Prioritize learning path">
+          <button class="seg-btn active" data-goal="balanced">Balanced</button>
+          <button class="seg-btn" data-goal="urban">Urban Ink &amp; Wash</button>
+          <button class="seg-btn" data-goal="landscape">Landscape</button>
+        </div>
+      </div>
+    </div>
+    <div class="adv-body" id="adv-body"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1067,124 +1568,94 @@
   const ROMANS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
 
   const PAINTER_TITLES = [
-    [0,  'Draftsman at the Brink'],
-    [2,  'Initiate of the Wet Edge'],
-    [6,  'Apprentice of the Bead'],
-    [12, 'Student of the Drying Clock'],
-    [20, 'Journeyman of Wash'],
-    [30, 'Keeper of the White Paper'],
-    [42, 'Adept of Light & Pigment'],
-    [55, 'Architect of Shadow'],
-    [68, 'Master of the Wet Sky'],
-    [80, 'Savant of Ink & Atmosphere'],
-    [90, 'Grand Cartographer of Wash']
+    [0,  'New to Watercolor'],
+    [2,  'First Wash'],
+    [6,  'Wash Apprentice'],
+    [12, 'Timing & Control'],
+    [20, 'Confident Mixer'],
+    [30, 'Light & Shadow Builder'],
+    [42, 'Expressive Painter'],
+    [55, 'Skilled Watercolorist'],
+    [68, 'Studio Artist'],
+    [80, 'Urban & Plein Air Artist'],
+    [90, 'Master Watercolorist']
   ];
 
-  const CONSTELLATIONS = [
+  const DISCIPLINES = [
     {
       id: 'water',
       roman: 'I',
-      name: 'The Vessel & The Tide',
-      short: 'Vessel & Tide',
-      domain: 'Water, Paper & Wash',
+      name: 'Water, Paper & Wash',
+      short: 'Water & Wash',
+      domain: 'Paper prep, water ratios, washes & drying timing',
       group: 'foundation',
-      color: '#2b4a6f',
-      wash: 'rgba(43, 74, 111, 0.14)',
-      wash2: 'rgba(68, 116, 152, 0.09)',
-      cx: 400, cy: 1095,
-      focus: { x: 400, y: 1115, w: 690, h: 720 },
-      labelPos: { x: 400, y: 1425 }
+      color: '#2b4a6f'
     },
     {
       id: 'color',
       roman: 'II',
-      name: 'The Alchemist',
-      short: 'Alchemist',
-      domain: 'Pigment, Mixing & Color',
+      name: 'Pigment, Mixing & Color',
+      short: 'Color & Pigment',
+      domain: 'Pigment properties, mixing, neutrals & glazing',
       group: 'foundation',
-      color: '#9e621d',
-      wash: 'rgba(181, 114, 34, 0.14)',
-      wash2: 'rgba(214, 156, 56, 0.09)',
-      cx: 980, cy: 1120,
-      focus: { x: 980, y: 1135, w: 690, h: 720 },
-      labelPos: { x: 980, y: 1442 }
+      color: '#9e621d'
     },
     {
       id: 'value',
       roman: 'III',
-      name: 'The Lantern',
-      short: 'Lantern',
-      domain: 'Value, Light & Inversion',
+      name: 'Value, Light & Inversion',
+      short: 'Value & Light',
+      domain: 'Light-to-dark planning, drying shift & saved whites',
       group: 'foundation',
-      color: '#6b4125',
-      wash: 'rgba(110, 68, 39, 0.13)',
-      wash2: 'rgba(156, 108, 66, 0.09)',
-      cx: 1580, cy: 1120,
-      focus: { x: 1580, y: 1135, w: 690, h: 720 },
-      labelPos: { x: 1580, y: 1442 }
+      color: '#6b4125'
     },
     {
       id: 'brush',
       roman: 'IV',
-      name: 'The Brushhand',
-      short: 'Brushhand',
-      domain: 'Mark-Making, Edges & Control',
+      name: 'Brushwork & Edges',
+      short: 'Brushwork',
+      domain: 'Grip, pressure, water load & edge control',
       group: 'foundation',
-      color: '#3a5e3f',
-      wash: 'rgba(62, 97, 66, 0.14)',
-      wash2: 'rgba(104, 134, 78, 0.09)',
-      cx: 2180, cy: 1095,
-      focus: { x: 2180, y: 1115, w: 690, h: 720 },
-      labelPos: { x: 2180, y: 1425 }
+      color: '#3a5e3f'
     },
     {
       id: 'landscape',
       roman: 'V',
-      name: 'The Horizon',
-      short: 'Horizon',
-      domain: 'Landscape & Atmosphere',
+      name: 'Landscape & Atmosphere',
+      short: 'Landscape',
+      domain: 'Depth, skies, terrain, foliage & plein air',
       group: 'discipline',
-      color: '#2b616b',
-      wash: 'rgba(46, 102, 112, 0.14)',
-      wash2: 'rgba(84, 146, 152, 0.09)',
-      cx: 840, cy: 465,
-      focus: { x: 845, y: 420, w: 860, h: 660 },
-      labelPos: { x: 865, y: 138 }
+      color: '#2b616b'
     },
     {
       id: 'urban',
       roman: 'VI',
-      name: 'The Cartographer',
-      short: 'Cartographer',
-      domain: 'Ink, Line & Urban Wash',
+      name: 'Urban Ink & Wash',
+      short: 'Urban Ink',
+      domain: 'Waterproof ink, perspective, facades & street life',
       group: 'discipline',
-      color: '#88382f',
-      wash: 'rgba(140, 59, 50, 0.13)',
-      wash2: 'rgba(182, 98, 68, 0.09)',
-      cx: 1730, cy: 450,
-      focus: { x: 1730, y: 405, w: 820, h: 670 },
-      labelPos: { x: 1750, y: 102 }
+      color: '#88382f'
     }
   ];
 
   const SKILLS = [
-    /* ================= I. THE VESSEL & THE TIDE (9) ================= */
+    /* ================= I. WATER, PAPER & WASH (9) ================= */
     {
       id: 'w1', c: 'water', tier: 1, x: 400, y: 1335, max: 1, req: [],
       name: 'Paper & Prep',
       quote: 'Before pigment meets water, the surface decides half the outcome.',
-      desc: 'Understand 100% cotton vs. wood-pulp cellulose, cold press vs. hot press vs. rough tooth, and why 300gsm (140lb) paper holds a bead without buckling. Tape your sheet cleanly and tilt the board 15–20° so gravity works for you.',
-      ranks: ['Set up a taped, tilted 100% cotton cold-press workstation and compare cotton vs. cellulose drying.'],
+      desc: 'Understand 100% cotton vs. wood-pulp cellulose, cold press vs. hot press vs. rough tooth, and why 300gsm (140lb) paper holds water without buckling. Tape your sheet cleanly and tilt the board 15–20° so gravity works for you.',
+      ranks: ['Set up a taped, tilted 100% cotton cold-press workstation and compare cotton vs. cellulose water absorption.'],
       transfer: 'In graphite, paper is passive. In watercolor, 100% cotton paper is half the instrument — it holds moisture evenly for minutes instead of puddling and drying in seconds. Never judge your skill on cheap pulp paper.',
       drills: [
-        'Paint the exact same wet wash side-by-side on a cotton swatch and a cellulose swatch; time how long each stays glossy.',
+        'Brush plain clean water (or a single dab of any color) onto a cotton swatch and a cellulose swatch side-by-side; time how long each stays visibly wet and notice how cellulose puddles and buckles faster.',
         'Tape a quarter-sheet to a rigid board with painter’s tape and prop the top edge up ~2 inches (15–20°).',
-        'Test two water jars (dirty rinse vs. clean wet-in-wet) and keep a folded cotton rag beside your palette.'
+        'Set up two water jars (one for dirty brush rinsing, one for clean water) and keep a folded cotton rag beside your palette.'
       ],
       mastery: 'You can prep a flat, cleanly taped, tilted sheet in two minutes and explain how cold-press cotton behaves differently from cellulose.'
     },
     {
-      id: 'w2', c: 'water', tier: 2, x: 265, y: 1225, max: 3, req: ['w1'],
+      id: 'w2', c: 'water', tier: 2, x: 265, y: 1225, max: 3, req: ['w1', 'c1'],
       name: 'The Five Consistencies',
       quote: 'Master the ratio of water to pigment, and the medium obeys.',
       desc: 'Calibrate your palette puddles across Joseph Zbukvic’s classic five viscosities: Tea (pale first wash), Coffee (light midtone), Milk (solid midtone/shadow), Cream (rich darks), and Butter (thickest accents straight from the well).',
@@ -1196,16 +1667,16 @@
       transfer: 'Think of these as your pencil grades (4H, HB, 2B, 4B, 8B) — except you cannot just press harder on the paper. Value is decided in the palette puddle before the brush lands.',
       drills: [
         'Paint a 5-step consistency ladder (Tea → Butter) using a single dark pigment like Ultramarine or Burnt Umber.',
-        'Repeat the ladder with a granulating blue and a staining red; notice how some pigments drink more water.',
+        'Repeat the ladder with a granulating blue and a staining red from your Pigment Anatomy swatch card; notice how some pigments drink more water.',
         'Mix a "Milk" puddle large enough to cover a postcard twice — running out mid-wash is the #1 beginner trap.'
       ],
-      mastery: 'You can mix any of the five consistencies on demand and accurately predict its dried value before laying it down.'
+      mastery: 'You can mix any of the five consistencies on demand and judge each puddle’s strength by its sheen and brush drag.'
     },
     {
-      id: 'w3', c: 'water', tier: 2, x: 535, y: 1225, max: 2, req: ['w1'],
+      id: 'w3', c: 'water', tier: 2, x: 535, y: 1225, max: 2, req: ['w2', 'b1'],
       name: 'Flat Wash & The Bead',
       quote: 'Let gravity carry the river; never chase what is already drying.',
-      desc: 'Lay a perfectly even, luminous, streak-free rectangle by guiding a shimmering pool of paint (the "bead") down a tilted board in overlapping horizontal passes, then wick away the final bead with a thirsty brush.',
+      desc: 'Lay a perfectly even, luminous, streak-free rectangle by guiding a shimmering pool of paint (the "bead") down a tilted board in overlapping horizontal passes, then wick away the final bead with a blotted-damp brush.',
       ranks: [
         'Small Swatches — clean, even 3×4 inch flat washes with no streaks or blooms.',
         'Broad Coverage — steady quarter-sheet flat wash while recharging the brush mid-way.'
@@ -1213,13 +1684,13 @@
       transfer: 'Unlike charcoal, where you can smooth out patchy areas endlessly, going back into a half-dry watercolor wash leaves ugly scars. Once a pass is behind the bead, leave it completely alone.',
       drills: [
         'Draw six 3×4 inch boxes; paint flat washes in Tea, Coffee, and Milk on a 15° tilted board.',
-        'Practice the "thirsty brush" lift along the bottom edge to drink up the leftover bead before it runs back upward.',
+        'At the bottom edge of each box, rinse your brush, blot it on your rag until damp (a "thirsty brush"), and touch the tip to the leftover bead so it drinks up the excess puddle before it runs back upward.',
         'Do one wash intentionally on a flat (0°) board to feel why tilt matters.'
       ],
       mastery: 'Your dried flat washes are uniform from top to bottom with zero hard streaks, zebra stripes, or bottom-edge backruns.'
     },
     {
-      id: 'w4', c: 'water', tier: 3, x: 210, y: 1095, max: 2, req: ['w2', 'w3'],
+      id: 'w4', c: 'water', tier: 3, x: 210, y: 1095, max: 2, req: ['w3'],
       name: 'Paper Wetness Stages',
       quote: 'Read the gleam of the paper like a sailor reads the wind.',
       desc: 'Tilt your head to read the surface sheen across the five stages of the "drying clock": Soaked/Puddled, Glossy (mirror sheen), Satin/Damp (velvet sheen, no standing water), Matte/Cool (the danger zone!), and Bone Dry.',
@@ -1309,17 +1780,17 @@
       mastery: 'Your entire first wash reads as a single, luminous, connected atmosphere with zero dry-edge seams and crisp saved whites.'
     },
 
-    /* ================= II. THE ALCHEMIST (8) ================= */
+    /* ================= II. PIGMENT, MIXING & COLOR (8) ================= */
     {
       id: 'c1', c: 'color', tier: 1, x: 980, y: 1355, max: 1, req: [],
       name: 'Pigment Anatomy',
-      quote: 'Not all blues are kin; read the alchemy printed on the tube.',
+      quote: 'Not all blues are kin; read the chemistry printed on the tube.',
       desc: 'Decode artist-grade tube labels: pigment index codes (e.g., PB29 French Ultramarine, PBr7 Burnt Sienna, PY43 Yellow Ochre), transparency vs. opacity, staining vs. lifting, granulation, and ASTM lightfastness. Prefer single-pigment tubes.',
-      ranks: ['Build a swatch card for your palette recording pigment code, transparency (over a waterproof ink line), and lifting behavior.'],
+      ranks: ['Build a swatch card for your palette recording pigment code, transparency (over a dark pencil or marker line), and staining vs. wiping behavior.'],
       transfer: 'You know the difference between willow charcoal, compressed charcoal, and 6B graphite. Tube pigments have equally distinct physical personalities — mineral rocks vs. synthetic dyes.',
       drills: [
-        'Draw a thick waterproof black ink line across a swatch card; paint each of your colors over it to rank transparency vs. opacity.',
-        'Once dry, scrub a tiny damp stripe across each swatch and blot with tissue to see which pigments lift cleanly and which stain.',
+        'Draw a dark 4B–6B pencil line (or permanent black marker line) across a swatch card; brush a simple stroke of each color over it to see which pigments are transparent (line stays crisp) vs. opaque (line goes milky).',
+        'Once dry, gently rub a clean damp brush across one corner of each swatch and blot with tissue to see which pigments wipe off easily ("lifting") and which dye the paper ("staining").',
         'Record the Pigment Index code (PB, PR, PY, PBr, PG) beneath every pan in your palette.'
       ],
       mastery: 'You know at a glance which pigments on your palette are transparent vs. opaque, staining vs. lifting, and granulating vs. smooth.'
@@ -1353,7 +1824,7 @@
       transfer: 'This bridges straight from your charcoal world! A painting’s beauty comes 80% from gorgeous, quiet, temperature-shifting greys — especially in stone cities and cloudy landscapes.',
       drills: [
         'Paint a 7-step bridge from pure French Ultramarine to pure Burnt Sienna; notice the velvety dark neutral right in the center.',
-        'Paint a quick monochrome urban thumbnail using *only* Ultramarine + Burnt Sienna, shifting slightly warmer in sunlit stone and cooler in cast shadows.'
+        'Create a 3-swatch neutral family from Ultramarine + Burnt Sienna (cool blue-grey, dead-center charcoal grey, and warm brown-grey), then repeat with a second complementary pair from your palette.'
       ],
       mastery: 'You can shift any grey warmer or cooler on command, and your neutrals glow instead of looking flat or chalky.'
     },
@@ -1429,22 +1900,22 @@
       mastery: 'You can execute a rich, cohesive, museum-worthy color study from just three pigments without feeling limited.'
     },
 
-    /* ================= III. THE LANTERN (8) ================= */
+    /* ================= III. VALUE, LIGHT & INVERSION (8) ================= */
     {
       id: 'v1', c: 'value', tier: 1, x: 1580, y: 1355, max: 1, req: [],
       name: 'The Inverted Mindset',
       quote: 'The paper is your sun; every stroke is a curtain you draw across it.',
       desc: 'Internalize watercolor’s defining reversal: work strictly from lightest light to darkest dark. Instead of adding white highlights at the end with an eraser or chalk, you *protect* the bare white paper from the very first brushstroke.',
-      ranks: ['Plan and execute a simple still life strictly light-to-dark with zero white paint or erasing.'],
+      ranks: ['Map the preserved whites and 3 value zones of a simple subject in pencil before painting, then block in a light-to-dark study with zero white paint or erasing.'],
       transfer: 'Your #1 mental pivot! In charcoal, you can sculpt lights back out with a kneaded eraser. In watercolor, the brightest whites are decisions made *before* your brush gets wet.',
       drills: [
-        'Before painting a simple mug or apple, lightly circle the 2–3 pure white specular highlights with a soft 2H pencil and whisper "DO NOT TOUCH."',
-        'Paint the object in 3 ascending value steps from pale Tea to rich Milk, never entering those circled whites.'
+        'Pick 3 simple reference photos (e.g., a mug, an apple, a sunlit facade). In light 2H pencil, circle the 2–3 pure white highlights ("DO NOT TOUCH") and number the remaining shapes 1 (light), 2 (mid), 3 (dark).',
+        'Using any single dark pigment and plain water, block in one of your planned subjects in 3 pale-to-dark passes — letting each pass dry completely before the next — strictly staying outside your circled whites.'
       ],
       mastery: 'You naturally scan any subject by asking "What stays white paper, and what is the lightest wash?" before picking up a brush.'
     },
     {
-      id: 'v2', c: 'value', tier: 2, x: 1405, y: 1245, max: 2, req: ['v1'],
+      id: 'v2', c: 'value', tier: 2, x: 1405, y: 1245, max: 2, req: ['v1', 'w2'],
       name: 'The Drying Shift',
       quote: 'What gleams bold while wet dries twenty paces quieter.',
       desc: 'Anticipate and compensate for watercolor’s notorious 20–40% value drop as water evaporates and pigment settles into cotton fibers (especially noticeable in earth colors and granulating blues). Paint slightly darker and richer than feels comfortable.',
@@ -1552,7 +2023,7 @@
       mastery: 'Your viewers squint at the sunlight in your painting — purely because of bold, connected, well-calibrated shadow shapes.'
     },
 
-    /* ================= IV. THE BRUSHHAND (8) ================= */
+    /* ================= IV. BRUSHWORK & EDGES (8) ================= */
     {
       id: 'b1', c: 'brush', tier: 1, x: 2180, y: 1335, max: 1, req: [],
       name: 'Brush Grip & Anatomy',
@@ -1562,7 +2033,7 @@
       transfer: 'Just like holding an overhand charcoal stick vs. a tight writing grip — breaking the habit of choking up on the ferrule is the fastest way to keep your washes lively and un-stiff.',
       drills: [
         'Paint a page of parallel arcs, circles, and loose roof lines holding the brush strictly by the very back third of the handle.',
-        'Test the size rule: use a brush *one size larger* than feels comfortable for an entire study — a good #10 round holds a huge wash in its belly *and* draws a hairline with its tip.'
+        'Test the size rule on a scrap sheet: paint both broad shapes and thin details using a brush *one size larger* than feels comfortable (e.g., a #10 round) — notice how its belly covers broad areas while its tip still draws a hairline.'
       ],
       mastery: 'You instinctively match your grip distance and brush part (tip vs. belly vs. side) to the expressive goal of the mark.'
     },
@@ -1674,7 +2145,7 @@
       mastery: 'You paint with calm, decisive energy; your brushwork looks joyful and unlabored rather than tight or cautious.'
     },
 
-    /* ================= V. THE HORIZON (9) ================= */
+    /* ================= V. LANDSCAPE & ATMOSPHERE (9) ================= */
     {
       id: 'l1', c: 'landscape', tier: 1, x: 1005, y: 660, max: 2, req: ['v3', 'c4'],
       name: 'Atmospheric Perspective',
@@ -1805,7 +2276,7 @@
       id: 'l9', c: 'landscape', tier: 5, x: 870, y: 255, max: 1, req: ['l3', 'l6', 'l7'], capstone: true,
       name: 'Plein Air & Mood',
       quote: 'Stand in the open wind, lock the light, and paint the feeling before it moves.',
-      desc: 'Bring the entire Horizon constellation outdoors (or to a strict timed study): choose a compelling slice of nature, do a 3-minute value thumbnail to freeze the fleeting light, and finish a cohesive, atmospheric landscape in 45–60 minutes.',
+      desc: 'Bring your entire Landscape skillset outdoors (or to a strict timed study): choose a compelling slice of nature, do a 3-minute value thumbnail to freeze the fleeting light, and finish a cohesive, atmospheric landscape in 45–60 minutes.',
       ranks: ['Complete a cohesive outdoor (or strictly 60-minute timed) quarter-sheet landscape capturing a clear mood and light direction.'],
       transfer: 'Working outdoors forces every good habit at once: simplify ruthlessly, paint big shapes first, chase the *mood* instead of every leaf, and stop while the painting sings.',
       drills: [
@@ -1815,16 +2286,16 @@
       mastery: 'You can walk into an overwhelming real-world scene, distill it into a glowing, expressive watercolor, and finish within the hour.'
     },
 
-    /* ================= VI. THE CARTOGRAPHER (9) ================= */
+    /* ================= VI. URBAN INK & WASH (9) ================= */
     {
       id: 'u1', c: 'urban', tier: 1, x: 1730, y: 675, max: 1, req: ['w1'],
       name: 'Waterproof Ink & Tools',
       quote: 'Choose a line that stands steadfast when the flood arrives.',
       desc: 'Assemble and test your ink-and-wash kit: pigment fineliners (0.1, 0.3, 0.5), fountain pens (EF/F nibs, or expressive bent *fude* nibs), and truly waterproof inks (Platinum Carbon Black, De Atramentis Document Brown or Urban Grey). Always run a drying & smudge test on your actual paper.',
-      ranks: ['Test your chosen pen/ink combinations on cold-press cotton to verify zero bleeding and exact drying times before washing.'],
+      ranks: ['Test your chosen pen/ink combinations on cold-press cotton to verify zero bleeding and exact drying times before painting over them.'],
       transfer: 'Great news: a fountain pen or fineliner feels instantly familiar to a pencil artist! Try *dark brown* or *urban grey* waterproof ink too — it often harmonizes even more softly with warm watercolor than stark jet black.',
       drills: [
-        'Create an Ink Smudge Chart: draw 4 parallel lines with each pen/ink; sweep a wet watercolor wash over them at 10 sec, 30 sec, 1 min, and 3 min to know each ink’s true dry time.',
+        'Create an Ink Smudge Chart: draw 4 parallel lines with each pen/ink; sweep a wet brush loaded with clean water (or pale paint) over them at 10 sec, 30 sec, 1 min, and 3 min to know each ink’s true dry time.',
         'Test how different nibs glide on cold-press tooth vs. smoother hot-press or cotton sketchbook paper (e.g., Etchr, Hahnemühle, Stillman & Birn Beta).'
       ],
       mastery: 'You have a reliable, tested pen-and-ink kit whose dry time and line character you trust completely under heavy washes.'
@@ -1887,7 +2358,7 @@
         'Intentional Imperfection — leave lively gaps of untouched white paper *inside* inked shapes and loose splashes *outside* them.',
         'The 70/30 Balance — let ink carry the crisp structure at the focal point while loose, painterly watercolor carries the atmosphere and mood.'
       ],
-      transfer: 'For a skilled draftsman, this is the single most transformative perk on the entire tree! Give yourself permission to color "outside the lines" — your crisp ink will hold the whole image together effortlessly.',
+      transfer: 'For a skilled draftsman, this is the single most transformative skill on the entire tree! Give yourself permission to color "outside the lines" — your crisp ink will hold the whole image together effortlessly.',
       drills: [
         'Sketch the *exact same* simple building twice in ink. Paint #1 neatly inside every line. Paint #2 with a huge #12 mop using only 3 loose, mingling washes that intentionally ignore and spill past the lines — compare the energy!',
         'Leave at least 30% of your inked sketch completely unpainted white paper, letting washes fade out into feathered edges.'
@@ -2039,14 +2510,15 @@
   };
 
   const ERAS = [
-    { num: 'Era I',    title: 'First Contact',   note: '4 keystones · 8 curated videos' },
-    { num: 'Era II',   title: 'The Mechanics',   note: 'First fork · 13 curated videos' },
-    { num: 'Era III',  title: 'Control & Clock', note: 'Timing & ink · 16 curated videos' },
-    { num: 'Era IV',   title: 'Edges & Space',   note: 'Major forks: Wet-in-Wet & Drybrush' },
-    { num: 'Era V',    title: 'Synthesis',       note: 'First electives & capstones' },
-    { num: 'Era VI',   title: 'Composition',     note: 'Urban & Landscape diverge' },
-    { num: 'Era VII',  title: 'Expression',      note: 'Signature styles & alt peaks' },
-    { num: 'Era VIII', title: 'Mastery',         note: 'Grand discipline capstones' }
+    { num: 'Era I',    title: 'First Contact',    note: '4 zero-prereq foundations' },
+    { num: 'Era II',   title: 'Mixing & Marks',   note: 'Consistencies, color & ink prep' },
+    { num: 'Era III',  title: 'Washes & Control', note: 'Flat wash, drying shift & darks' },
+    { num: 'Era IV',   title: 'Timing & Layering',note: 'Drying clock, gradients & drybrush' },
+    { num: 'Era V',    title: 'Edges & Space',    note: 'Wet-in-wet, glazing & depth' },
+    { num: 'Era VI',   title: 'Synthesis',        note: 'First electives & 3-stage flow' },
+    { num: 'Era VII',  title: 'Composition',      note: 'Urban & Landscape diverge' },
+    { num: 'Era VIII', title: 'Expression',       note: 'Signature styles & alt peaks' },
+    { num: 'Era IX',   title: 'Mastery',          note: 'Grand discipline capstones' }
   ];
 
   const TRACK_LANES = [
@@ -2066,7 +2538,7 @@
   /* =========================================================================
      GRAPH METRICS (DEPTH / ERA, ROLE, TRANSITIVE IMPACT)
      ========================================================================= */
-  const constMap = new Map(CONSTELLATIONS.map(c => [c.id, c]));
+  const constMap = new Map(DISCIPLINES.map(c => [c.id, c]));
   const skillMap = new Map(SKILLS.map(s => [s.id, s]));
   const childrenMap = new Map(SKILLS.map(s => [s.id, []]));
   SKILLS.forEach(s => s.req.forEach(r => childrenMap.get(r).push(s.id)));
@@ -2129,15 +2601,34 @@
   const TOTAL_SKILLS = SKILLS.length;
 
   /* =========================================================================
-     SHARED STATE (localStorage synced with index.html)
+     STATE (localStorage persistence)
      ========================================================================= */
+  const UI_PREFS_KEY = 'atlas_aquarellae_ui_v1';
   let state = loadState();
+  let uiPrefs = loadUiPrefs();
   let layoutMode = 'track'; // 'track' | 'disc'
   let activeFilter = 'all';
   let searchQuery = '';
   let linesMode = 'all'; // 'all' | 'focus' | 'off'
   let selectedId = null;
   let hoveredId = null;
+  let advisorOpen = false;
+  let currentRec = null;
+
+  function loadUiPrefs() {
+    try {
+      const raw = localStorage.getItem(UI_PREFS_KEY);
+      if (!raw) return { goal: 'balanced', hintDismissed: false };
+      const p = JSON.parse(raw);
+      return {
+        goal: ['balanced', 'urban', 'landscape'].includes(p.goal) ? p.goal : 'balanced',
+        hintDismissed: !!p.hintDismissed
+      };
+    } catch { return { goal: 'balanced', hintDismissed: false }; }
+  }
+  function saveUiPrefs() {
+    try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify(uiPrefs)); } catch {}
+  }
 
   function loadState() {
     try {
@@ -2173,6 +2664,406 @@
   }
 
   /* =========================================================================
+     "WHAT NEXT?" RECOMMENDATION ENGINE
+     ========================================================================= */
+  function getDrillProgress(id) {
+    const s = skillMap.get(id);
+    const total = s.drills.length;
+    let done = 0;
+    for (let i = 0; i < total; i++) {
+      if (state.drills[`${id}:${i}`]) done++;
+    }
+    return { done, total };
+  }
+
+  function getImmediateUnlocks(id) {
+    // Locked children whose ONLY unmet prerequisite is `id`
+    return childrenMap.get(id).filter(cid => {
+      if (getRank(cid) >= 1) return false;
+      const missing = skillMap.get(cid).req.filter(rid => getRank(rid) < 1);
+      return missing.length === 1 && missing[0] === id;
+    });
+  }
+
+  function buildWhyText(item) {
+    const { s, m, drills, immediateUnlocks, kind } = item;
+    if (kind === 'progress') {
+      const r = getRank(s.id);
+      const nextDesc = s.ranks[r] || '';
+      return `Already at Rank ${ROMANS[r]}/${ROMANS[s.max]} — next rank: ${nextDesc}`;
+    }
+    if (drills.done > 0 && drills.done < drills.total) {
+      return `You’ve checked off ${drills.done}/${drills.total} drills here — finish the remaining practice to awaken Rank I.`;
+    }
+    if (drills.done === drills.total && drills.total > 0) {
+      return `All ${drills.total} practice drills checked off — ready to awaken Rank I!`;
+    }
+    if (immediateUnlocks.length > 0) {
+      const names = immediateUnlocks.slice(0, 2).map(cid => skillMap.get(cid).name).join(' & ');
+      const extra = immediateUnlocks.length > 2 ? ` +${immediateUnlocks.length - 2} more` : '';
+      const gateNote = m.gates > immediateUnlocks.length ? ` (gates ${m.gates} skills total)` : '';
+      return `Immediately unlocks ${names}${extra}${gateNote}.`;
+    }
+    if (m.role === 'keystone') {
+      return `Core keystone required for both Urban Ink & Landscape tracks${m.gates ? ` (gates ${m.gates} skills)` : ''}.`;
+    }
+    if (m.role === 'urban') {
+      return `Dedicated Urban Ink & Wash step toward The Urban Sketcher${m.gates ? ` (gates ${m.gates})` : ''}.`;
+    }
+    if (m.role === 'landscape') {
+      return `Dedicated Landscape step toward Plein Air & Mood${m.gates ? ` (gates ${m.gates})` : ''}.`;
+    }
+    return `Optional elective — learn anytime for extra craft without blocking either main track.`;
+  }
+
+  function scoreReadySkill(s, goal, drills, immediateUnlocks) {
+    const m = metaMap.get(s.id);
+    let score = (ERAS.length - 1 - m.era) * 18;
+    if (drills.done > 0) score += 52 + drills.done * 6;
+    if (goal === 'balanced') {
+      if (m.role === 'keystone') score += 26;
+      else if (m.role === 'urban' || m.role === 'landscape') score += 10;
+      else score -= 6;
+    } else if (goal === 'urban') {
+      if (m.role === 'urban') score += 30;
+      else if (m.role === 'keystone') score += 24;
+      else if (m.role === 'landscape') score -= 4;
+      else score -= 10;
+    } else if (goal === 'landscape') {
+      if (m.role === 'landscape') score += 30;
+      else if (m.role === 'keystone') score += 24;
+      else if (m.role === 'urban') score -= 4;
+      else score -= 10;
+    }
+    score += immediateUnlocks.length * 10;
+    score += Math.min(m.gates, 45) * 0.6;
+    if (SKILL_VIDEOS[s.id] && SKILL_VIDEOS[s.id].length) score += 2;
+    return score;
+  }
+
+  function computeRecommendations(goal) {
+    const readyItems = SKILLS
+      .filter(s => getStatus(s.id) === 'ready')
+      .map(s => {
+        const m = metaMap.get(s.id);
+        const drills = getDrillProgress(s.id);
+        const immediateUnlocks = getImmediateUnlocks(s.id);
+        const item = {
+          kind: 'ready',
+          s, m, drills, immediateUnlocks,
+          score: scoreReadySkill(s, goal, drills, immediateUnlocks)
+        };
+        item.why = buildWhyText(item);
+        return item;
+      })
+      .sort((a, b) => b.score - a.score || a.m.era - b.m.era || b.m.gates - a.m.gates);
+
+    const inProgressItems = SKILLS
+      .filter(s => getStatus(s.id) === 'progress')
+      .map(s => {
+        const m = metaMap.get(s.id);
+        const drills = getDrillProgress(s.id);
+        const item = {
+          kind: 'progress',
+          s, m, drills,
+          immediateUnlocks: [],
+          score: (ERAS.length - 1 - m.era) * 10 + drills.done * 8 + (m.role === goal ? 14 : m.role === 'keystone' ? 10 : 0)
+        };
+        item.why = buildWhyText(item);
+        return item;
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const almostUnlocked = SKILLS
+      .filter(s => getStatus(s.id) === 'locked')
+      .map(s => {
+        const missing = s.req.filter(rid => getRank(rid) < 1);
+        if (missing.length !== 1) return null;
+        const blockerId = missing[0];
+        if (getStatus(blockerId) !== 'ready') return null;
+        return {
+          s,
+          m: metaMap.get(s.id),
+          blocker: skillMap.get(blockerId)
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => {
+        const aMatch = (goal !== 'balanced' && a.m.role === goal) ? 1 : 0;
+        const bMatch = (goal !== 'balanced' && b.m.role === goal) ? 1 : 0;
+        return bMatch - aMatch || a.m.era - b.m.era || b.m.gates - a.m.gates;
+      })
+      .slice(0, 5);
+
+    const topPick = readyItems[0] || inProgressItems[0] || null;
+    const otherReady = topPick && topPick.kind === 'ready' ? readyItems.slice(1) : readyItems;
+    const otherInProgress = topPick && topPick.kind === 'progress' ? inProgressItems.slice(1) : inProgressItems;
+
+    // Frontier summary sentence
+    const totalAwakened = SKILLS.filter(s => getRank(s.id) >= 1).length;
+    const totalR = SKILLS.reduce((a, s) => a + getRank(s.id), 0);
+    let summary = '';
+    if (!topPick) {
+      summary = `Every skill and rank (${TOTAL_RANKS}/${TOTAL_RANKS}) in the Atlas is mastered. Revisit any node for drills and field notes.`;
+    } else if (totalAwakened === 0) {
+      summary = topPick.drills.done > 0
+        ? `You’re at Era I: First Contact with ${readyItems.length} foundational keystones open. Finish ${topPick.s.name} to awaken your first skill.`
+        : `You’re at Era I: First Contact with ${readyItems.length} foundational keystones open. Start with ${topPick.s.name} for the highest early leverage.`;
+    } else if (readyItems.length > 0) {
+      const minEra = Math.min(...readyItems.map(i => i.m.era));
+      const eraInfo = ERAS[minEra];
+      const progNote = inProgressItems.length ? ` and ${inProgressItems.length} skill${inProgressItems.length > 1 ? 's' : ''} in progress` : '';
+      summary = `Your frontier is ${eraInfo.num} (${eraInfo.title}) — ${totalAwakened}/${TOTAL_SKILLS} skills awakened, with ${readyItems.length} ready choice${readyItems.length > 1 ? 's' : ''}${progNote}.`;
+    } else {
+      summary = `All ${TOTAL_SKILLS} skills are awakened! ${inProgressItems.length} skill${inProgressItems.length > 1 ? 's' : ''} still have higher mastery ranks (${totalR}/${TOTAL_RANKS} total ranks).`;
+    }
+
+    return {
+      summary,
+      topPick,
+      otherReady,
+      inProgress: otherInProgress,
+      allInProgress: inProgressItems,
+      almostUnlocked,
+      totalActionable: readyItems.length + inProgressItems.length,
+      readyCount: readyItems.length
+    };
+  }
+
+  function locateSkillOnTree(id) {
+    const p = posMap.get(id);
+    if (p) {
+      const D = readDims();
+      boardScroll.scrollTo({
+        left: Math.max(0, p.x - D.railW - 140),
+        top: Math.max(0, p.y - 120),
+        behavior: 'smooth'
+      });
+    }
+    const el = cardEls.get(id);
+    if (el) {
+      el.classList.remove('locate-pulse');
+      void el.offsetWidth;
+      el.classList.add('locate-pulse');
+      setTimeout(() => el.classList.remove('locate-pulse'), 2400);
+    }
+  }
+
+  function renderNextHintBar(rec) {
+    const bar = document.getElementById('next-hint-bar');
+    const cntEl = document.getElementById('hud-next-cnt');
+    if (cntEl) cntEl.textContent = rec.totalActionable;
+
+    if (!rec.topPick || uiPrefs.hintDismissed) {
+      bar.classList.add('hidden');
+      return;
+    }
+    bar.classList.remove('hidden');
+    bar.classList.toggle('drawer-open', !!selectedId);
+
+    const { s, m, kind, why } = rec.topPick;
+    const c = constMap.get(s.c);
+    document.getElementById('nh-eyebrow').innerHTML = `
+      <span>${kind === 'progress' ? 'Continue Mastery' : 'Next Recommended'}</span>
+      <span>· ${ERAS[m.era].num}</span>
+      <span class="role-tag ${m.role}">${ROLE_LABELS[m.role]}</span>
+    `;
+    document.getElementById('nh-title').textContent = `${s.name} (${c.short})`;
+    document.getElementById('nh-why').textContent = why;
+    document.getElementById('nh-open').textContent = kind === 'progress' ? 'Continue' : 'Start Skill';
+    document.getElementById('nh-all').textContent = rec.totalActionable > 1 ? `All Choices (${rec.totalActionable})` : 'Details';
+  }
+
+  function renderAdvisor(rec) {
+    document.getElementById('adv-summary').textContent = rec.summary;
+    document.querySelectorAll('#adv-goal-group .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.goal === uiPrefs.goal);
+    });
+
+    const body = document.getElementById('adv-body');
+    if (!rec.topPick) {
+      body.innerHTML = `
+        <div class="adv-hero">
+          <div class="adv-hero-name">Atlas Mastered</div>
+          <p class="adv-why-box">You have completed all ${TOTAL_RANKS} ranks across all ${TOTAL_SKILLS} skills. Pick any node on the board to review drills or add field notes.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const renderChoiceCard = (item) => {
+      const { s, m, drills, immediateUnlocks, kind, why } = item;
+      const c = constMap.get(s.c);
+      const vids = (SKILL_VIDEOS[s.id] && SKILL_VIDEOS[s.id].length) || 0;
+      const r = getRank(s.id);
+      return `
+        <button type="button" class="adv-choice" style="--disc-color:${c.color}" data-adv-open="${s.id}">
+          <div class="adv-choice-top">
+            <div class="card-tags">
+              <span class="disc-tag">${ERAS[m.era].num} · ${c.short}</span>
+              <span class="role-tag ${m.role}">${ROLE_LABELS[m.role]}</span>
+            </div>
+            ${kind === 'progress' ? `<span class="adv-meta-pill">Rank ${r}/${s.max}</span>` : (m.gates > 0 ? `<span class="adv-meta-pill">Gates ${m.gates}</span>` : '')}
+          </div>
+          <div class="adv-choice-name">${s.name}</div>
+          <div class="adv-choice-why">${why}</div>
+          <div class="adv-choice-meta">
+            <span>${drills.done}/${drills.total} drills</span>
+            ${vids ? `<span class="vid-badge">▶ ${vids} video${vids > 1 ? 's' : ''}</span>` : ''}
+            ${immediateUnlocks.length ? `<span class="fork-badge">Unlocks ${immediateUnlocks.length}</span>` : ''}
+          </div>
+        </button>
+      `;
+    };
+
+    const tp = rec.topPick;
+    const tpC = constMap.get(tp.s.c);
+    const tpVids = (SKILL_VIDEOS[tp.s.id] && SKILL_VIDEOS[tp.s.id].length) || 0;
+    const tpKids = childrenMap.get(tp.s.id);
+
+    let html = `
+      <div>
+        <div class="adv-sec-head">
+          <span class="adv-sec-title">★ Recommended Next Step</span>
+          <span class="adv-sec-sub">${uiPrefs.goal === 'balanced' ? 'Highest-leverage balanced pick' : uiPrefs.goal === 'urban' ? 'Prioritizing Urban Ink & Wash' : 'Prioritizing Landscape'}</span>
+        </div>
+        <div class="adv-hero">
+          <div class="adv-hero-top">
+            <div class="adv-hero-tags">
+              <span class="disc-tag">${ERAS[tp.m.era].num} · ${tpC.roman}. ${tpC.short}</span>
+              <span class="role-tag ${tp.m.role}">${ROLE_LABELS[tp.m.role]}</span>
+              ${tp.m.gates > 0 ? `<span class="adv-meta-pill">Gates ${tp.m.gates} skills</span>` : ''}
+              ${tpVids ? `<span class="vid-badge">▶ ${tpVids} curated demo${tpVids > 1 ? 's' : ''}</span>` : ''}
+              <span class="adv-meta-pill">${tp.drills.done}/${tp.drills.total} drills done</span>
+            </div>
+          </div>
+          <div class="adv-hero-name">${tp.s.name}</div>
+          <div class="adv-hero-quote">“${tp.s.quote}”</div>
+          <div class="adv-why-box"><strong>Why this next</strong>${tp.why}</div>
+          ${tpKids.length ? `
+            <div class="adv-hero-unlocks">
+              <span>Directly unlocks:</span>
+              ${tpKids.map(cid => `<button type="button" class="chip" data-adv-open="${cid}">${skillMap.get(cid).name}</button>`).join('')}
+            </div>
+          ` : ''}
+          <div class="adv-hero-actions">
+            <button type="button" class="btn btn-primary" style="flex:0 0 auto; padding:8px 14px;" data-adv-open="${tp.s.id}">Open &amp; Practice</button>
+            <button type="button" class="btn" data-adv-locate="${tp.s.id}">Locate on Tree</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (rec.otherReady.length) {
+      html += `
+        <div>
+          <div class="adv-sec-head">
+            <span class="adv-sec-title">Other Ready Choices (${rec.otherReady.length})</span>
+            <span class="adv-sec-sub">Unlocked now — pick any branch that excites you</span>
+          </div>
+          <div class="adv-grid">
+            ${rec.otherReady.map(renderChoiceCard).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    if (rec.inProgress.length) {
+      html += `
+        <div>
+          <div class="adv-sec-head">
+            <span class="adv-sec-title">Deepen In-Progress Skills (${rec.inProgress.length})</span>
+            <span class="adv-sec-sub">Already awakened — push to higher mastery ranks</span>
+          </div>
+          <div class="adv-grid">
+            ${rec.inProgress.map(renderChoiceCard).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    if (rec.almostUnlocked.length) {
+      html += `
+        <div>
+          <div class="adv-sec-head">
+            <span class="adv-sec-title">One Step Away</span>
+            <span class="adv-sec-sub">Complete a single ready skill to unlock these next</span>
+          </div>
+          <div class="adv-almost-list">
+            ${rec.almostUnlocked.map(({ s, m, blocker }) => `
+              <div class="adv-almost-row">
+                <div class="adv-almost-left">
+                  <div class="adv-almost-name">${s.name} <span class="role-tag ${m.role}" style="margin-left:4px;">${ROLE_LABELS[m.role]}</span></div>
+                  <div class="adv-almost-need">Needs Rank I in <strong>${blocker.name}</strong> (${ERAS[m.era].num})</div>
+                </div>
+                <button type="button" class="chip" data-adv-open="${blocker.id}">Go to ${blocker.name} →</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    body.innerHTML = html;
+
+    body.querySelectorAll('[data-adv-open]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.advOpen;
+        closeAdvisor();
+        selectSkill(id, true);
+      });
+    });
+    body.querySelectorAll('[data-adv-locate]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.advLocate;
+        closeAdvisor();
+        locateSkillOnTree(id);
+      });
+    });
+  }
+
+  function updateNextUI() {
+    currentRec = computeRecommendations(uiPrefs.goal);
+    const topId = currentRec.topPick ? currentRec.topPick.s.id : null;
+    cardEls.forEach((btn, id) => {
+      const isTop = id === topId;
+      btn.classList.toggle('is-next', isTop);
+      const stEl = document.getElementById(`st-${id}`);
+      if (stEl) {
+        const st = getStatus(id);
+        const r = getRank(id);
+        const s = skillMap.get(id);
+        if (isTop && st === 'ready') stEl.textContent = '★ Next';
+        else if (isTop && st === 'progress') stEl.textContent = `★ Rank ${r}/${s.max}`;
+        else if (st === 'mastered') stEl.textContent = 'Mastered';
+        else if (st === 'progress') stEl.textContent = `Rank ${r}/${s.max}`;
+        else if (st === 'ready') stEl.textContent = 'Ready';
+        else {
+          const miss = s.req.filter(rid => getRank(rid) < 1).length;
+          stEl.textContent = `Need ${miss}`;
+        }
+      }
+    });
+    renderNextHintBar(currentRec);
+    if (advisorOpen) renderAdvisor(currentRec);
+  }
+
+  function openAdvisor() {
+    advisorOpen = true;
+    uiPrefs.hintDismissed = false;
+    saveUiPrefs();
+    document.getElementById('btn-advisor').classList.add('active');
+    document.getElementById('advisor-backdrop').classList.add('open');
+    updateNextUI();
+  }
+
+  function closeAdvisor() {
+    advisorOpen = false;
+    document.getElementById('btn-advisor').classList.remove('active');
+    document.getElementById('advisor-backdrop').classList.remove('open');
+  }
+
+  /* =========================================================================
      LAYOUT & RENDERING
      ========================================================================= */
   function readDims() {
@@ -2194,7 +3085,7 @@
 
   function getLanes() {
     if (layoutMode === 'track') return TRACK_LANES;
-    return CONSTELLATIONS.map(c => ({
+    return DISCIPLINES.map(c => ({
       id: c.id,
       title: `${c.roman}. ${c.short}`,
       color: c.color,
@@ -2487,6 +3378,7 @@
     const readyCnt = SKILLS.filter(s => getStatus(s.id) === 'ready').length;
     document.getElementById('pill-ready').innerHTML = `<span class="pill-dot" style="background:#cf9c32"></span>Ready (${readyCnt})`;
 
+    updateNextUI();
     updateHighlights();
     if (selectedId) renderDrawer(skillMap.get(selectedId));
   }
@@ -2615,6 +3507,7 @@
     selectedId = null;
     drawer.classList.remove('open');
     boardScroll.classList.remove('drawer-open');
+    document.getElementById('next-hint-bar').classList.remove('drawer-open');
     refreshAll();
   }
 
@@ -2729,6 +3622,35 @@
         </div>
       </div>
 
+      ${(() => {
+        if (r < 1) return '';
+        const readyKids = kids.filter(cid => getStatus(cid) === 'ready');
+        if (readyKids.length) {
+          return `
+            <div class="d-next-callout">
+              <div class="d-next-callout-title">✦ Ready to Work On Next</div>
+              <div class="d-next-callout-text">Awakening this skill opened ${readyKids.length === 1 ? 'a new choice' : `${readyKids.length} new choices`} downstream:</div>
+              <div class="chips">
+                ${readyKids.map(cid => `<button class="chip met" data-jump="${cid}">→ ${skillMap.get(cid).name}</button>`).join('')}
+              </div>
+            </div>
+          `;
+        }
+        if (r >= s.max && currentRec && currentRec.topPick) {
+          return `
+            <div class="d-next-callout">
+              <div class="d-next-callout-title">✦ Skill Mastered — What’s Next?</div>
+              <div class="d-next-callout-text">Recommended next step: <strong>${currentRec.topPick.s.name}</strong> — ${currentRec.topPick.why}</div>
+              <div class="chips">
+                <button class="chip met" data-jump="${currentRec.topPick.s.id}">→ Open ${currentRec.topPick.s.name}</button>
+                <button class="chip" id="d-open-advisor">See All Choices</button>
+              </div>
+            </div>
+          `;
+        }
+        return '';
+      })()}
+
       <div>
         <div class="sec-lbl">Field Notes</div>
         <textarea class="notes-area" id="d-notes" placeholder="Pigment mixes, dates practiced, takeaways…"></textarea>
@@ -2766,12 +3688,15 @@
         else delete state.drills[cb.dataset.drill];
         cb.closest('.drill-item').classList.toggle('done', cb.checked);
         saveState();
+        updateNextUI();
       });
     });
 
     body.querySelectorAll('button[data-jump]').forEach(btn => {
       btn.addEventListener('click', () => selectSkill(btn.dataset.jump, true));
     });
+
+    document.getElementById('d-open-advisor')?.addEventListener('click', openAdvisor);
 
     body.querySelectorAll('button[data-play-vid]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2795,6 +3720,32 @@
      CONTROLS & INTERACTIONS
      ========================================================================= */
   document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+
+  document.getElementById('btn-advisor').addEventListener('click', () => {
+    if (advisorOpen) closeAdvisor();
+    else openAdvisor();
+  });
+  document.getElementById('adv-close').addEventListener('click', closeAdvisor);
+  document.getElementById('advisor-backdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'advisor-backdrop') closeAdvisor();
+  });
+  document.querySelectorAll('#adv-goal-group .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      uiPrefs.goal = btn.dataset.goal;
+      saveUiPrefs();
+      updateNextUI();
+    });
+  });
+
+  document.getElementById('nh-open').addEventListener('click', () => {
+    if (currentRec && currentRec.topPick) selectSkill(currentRec.topPick.s.id, true);
+  });
+  document.getElementById('nh-all').addEventListener('click', openAdvisor);
+  document.getElementById('nh-dismiss').addEventListener('click', () => {
+    uiPrefs.hintDismissed = true;
+    saveUiPrefs();
+    document.getElementById('next-hint-bar').classList.add('hidden');
+  });
 
   document.getElementById('mode-track').addEventListener('click', () => {
     layoutMode = 'track';
@@ -2892,7 +3843,10 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && selectedId) closeDrawer();
+    if (e.key === 'Escape') {
+      if (advisorOpen) closeAdvisor();
+      else if (selectedId) closeDrawer();
+    }
   });
 
   let toastTimer = null;
